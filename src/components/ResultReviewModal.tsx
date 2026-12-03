@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Question } from "../data/quizData";
-import MathRenderer from "./MathRenderer";
+import { renderTextWithMath, renderFormattedSolution } from "../lib/formatMathText";
 
 interface UserAnswer {
   selectedOptionIndex: number | null;
@@ -61,18 +61,6 @@ function isQAnswerSkipped(q: Question, ans: UserAnswer | undefined): boolean {
     return !ans.natValue || ans.natValue.trim() === "";
   }
   return getUserSelected(ans).length === 0 && (!ans.natValue || ans.natValue.trim() === "");
-}
-
-function renderTextWithMath(text: string): React.ReactNode {
-  if (!text) return null;
-  const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("$$") && part.endsWith("$$"))
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
-      return <MathRenderer key={i} math={part.slice(1, -1)} block={false} />;
-    return <span key={i}>{part}</span>;
-  });
 }
 
 export default function ResultReviewModal({ questions, userAnswers, onClose }: Props) {
@@ -172,17 +160,24 @@ export default function ResultReviewModal({ questions, userAnswers, onClose }: P
                     {isSkipped ? "—" : isCorrect ? "✓" : "✗"}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold text-slate-500">Q{globalIdx + 1}</span>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="text-[10px] font-bold text-slate-400">Q{globalIdx + 1}</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-black border ${
+                        isSkipped ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        : isCorrect ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                        : "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                      }`}>
+                        {isSkipped ? "Skipped" : isCorrect ? "Correct" : "Wrong"}
+                      </span>
                       {q.questionType === "MSQ" && (
                         <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-black border border-amber-500/30">MSQ</span>
                       )}
                       {q.concept && <span className="text-[10px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded font-bold">{q.concept}</span>}
                       {q.year && <span className="text-[10px] text-slate-600">{q.year}</span>}
                     </div>
-                    <p className="text-sm font-semibold text-slate-200 line-clamp-2 leading-snug">
+                    <div className={`text-sm font-semibold text-slate-200 leading-snug whitespace-pre-line break-words ${isExpanded ? "" : "line-clamp-2"}`}>
                       {renderTextWithMath(q.text)}
-                    </p>
+                    </div>
                     {!isSkipped && (
                       <div className="flex items-center gap-3 mt-2 text-xs">
                         <span className={`font-bold ${isCorrect ? "text-emerald-400" : "text-rose-400"}`}>
@@ -259,11 +254,9 @@ export default function ResultReviewModal({ questions, userAnswers, onClose }: P
 
                       {/* Explanation */}
                       {q.explanation && (
-                        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 mt-2">
-                          <div className="text-[10px] font-black text-cyan-400 uppercase tracking-wider mb-2">💡 Solution</div>
-                          <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
-                            {q.explanation}
-                          </div>
+                        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 mt-2">
+                          <div className="text-[10px] font-black text-cyan-400 uppercase tracking-wider mb-2">💡 Step-by-Step Solution</div>
+                          {renderFormattedSolution(q.explanation)}
                         </div>
                       )}
                     </div>

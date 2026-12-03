@@ -11,7 +11,7 @@ import {
   getBookmarks,
   QuizAttemptRecord,
 } from "../lib/userStore";
-import MathRenderer from "../components/MathRenderer";
+import { renderTextWithMath, renderFormattedSolution } from "../lib/formatMathText";
 import AIExplainModal from "../components/AIExplainModal";
 import MistakesNotebookModal from "../components/MistakesNotebookModal";
 import BookmarksModal from "../components/BookmarksModal";
@@ -152,199 +152,6 @@ function cleanQuestionText(text: string): string {
   return text.replace(/^\[(GATE|PYQ|\d{4}|CSE|IT|CS|Q\d+)[^\]]*\]\s*/gi, "").replace(/\s*\(Q\d+\)$/g, "").trim();
 }
 
-function renderTextWithMath(text: string): React.ReactNode {
-  if (!text) return null;
-  const blockParts = text.split(/(\$\$[^$]+\$\$)/g);
-  return blockParts.map((part, i) => {
-    if (part.startsWith("\$\$") && part.endsWith("\$\$")) {
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    }
-    const inlineParts = part.split(/(\$[^$]+\$)/g);
-    return inlineParts.map((ip, j) => {
-      if (ip.startsWith("\$") && ip.endsWith("\$") && ip.length > 2) {
-        return <MathRenderer key={`${i}-${j}`} math={ip.slice(1, -1)} block={false} />;
-      }
-      return <span key={`${i}-${j}`}>{ip}</span>;
-    });
-  });
-}
-
-function renderFormattedSolution(exp: string) {
-  if (!exp) return null;
-  const lines = exp.split("\n");
-  const elements: React.ReactNode[] = [];
-  let tableRows: string[] = [];
-  let listItems: { type: "ol" | "ul"; text: string }[] = [];
-  let listType: "ol" | "ul" | null = null;
-  let codeLines: string[] = [];
-  let inCode = false;
-
-  const flushList = (key: string) => {
-    if (listItems.length === 0) return;
-    if (listType === "ol") {
-      elements.push(
-        <ol key={key} className="list-decimal ml-5 space-y-1 my-2">
-          {listItems.map((li, i) => (
-            <li key={i} className="text-slate-200 leading-relaxed">{renderRichText(li.text)}</li>
-          ))}
-        </ol>
-      );
-    } else {
-      elements.push(
-        <ul key={key} className="list-disc ml-5 space-y-1 my-2">
-          {listItems.map((li, i) => (
-            <li key={i} className="text-slate-200 leading-relaxed">{renderRichText(li.text)}</li>
-          ))}
-        </ul>
-      );
-    }
-    listItems = [];
-    listType = null;
-  };
-
-  const flushCode = (key: string) => {
-    if (codeLines.length === 0) return;
-    elements.push(
-      <pre key={key} className="bg-slate-950 border border-slate-700 rounded-xl p-3 my-2 overflow-x-auto">
-        <code className="text-cyan-300 text-[11px] font-mono leading-relaxed">{codeLines.join("\n")}</code>
-      </pre>
-    );
-    codeLines = [];
-    inCode = false;
-  };
-
-  const flushTable = (key: string) => {
-    if (tableRows.length < 2) {
-      tableRows.forEach((r, ri) => elements.push(<div key={`${key}-tr-${ri}`} className="font-mono text-[11px] text-cyan-300">{r}</div>));
-      tableRows = [];
-      return;
-    }
-    const headers = tableRows[0].split("|").filter(Boolean).map(h => h.trim());
-    const dataRows = tableRows.slice(2).filter(r => !r.match(/^[|\s-]+$/));
-    elements.push(
-      <div key={key} className="overflow-x-auto my-3 rounded-xl border border-slate-700">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="bg-slate-800">
-              {headers.map((h, i) => <th key={i} className="px-3 py-2 text-left font-bold text-cyan-300 border-b border-slate-700">{renderRichText(h)}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {dataRows.map((row, ri) => {
-              const cells = row.split("|").filter(Boolean).map(c => c.trim());
-              return (
-                <tr key={ri} className={ri % 2 === 0 ? "bg-slate-900" : "bg-slate-950"}>
-                  {cells.map((c, ci) => <td key={ci} className="px-3 py-2 text-slate-300 border-b border-slate-800">{renderRichText(c)}</td>)}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    );
-    tableRows = [];
-  };
-
-  lines.forEach((line, lIdx) => {
-    const key = `ln-${lIdx}`;
-
-    if (line.trim().startsWith("```")) {
-      if (inCode) { flushCode(key); } else { flushList(key); flushTable(key); inCode = true; }
-      return;
-    }
-    if (inCode) { codeLines.push(line); return; }
-
-    if (line.startsWith("|")) {
-      flushList(key);
-      tableRows.push(line);
-      return;
-    } else if (tableRows.length > 0) {
-      flushTable(key);
-    }
-
-    if (line.match(/^[-*_]{3,}$/)) {
-      flushList(key);
-      elements.push(<hr key={key} className="border-slate-700 my-3" />);
-      return;
-    }
-
-    if (line.startsWith("### ")) {
-      flushList(key);
-      elements.push(<h5 key={key} className="font-bold text-emerald-400 mt-4 mb-1.5 text-sm border-b border-emerald-500/20 pb-1">{renderRichText(line.slice(4))}</h5>);
-      return;
-    }
-    if (line.startsWith("## ")) {
-      flushList(key);
-      elements.push(<h4 key={key} className="font-extrabold text-cyan-400 mt-4 mb-1.5 text-base">{renderRichText(line.slice(3))}</h4>);
-      return;
-    }
-    if (line.startsWith("# ")) {
-      flushList(key);
-      elements.push(<h3 key={key} className="font-extrabold text-white mt-4 mb-2 text-base">{renderRichText(line.slice(2))}</h3>);
-      return;
-    }
-
-    const olMatch = line.match(/^(\d+)\.\s+(.+)/);
-    if (olMatch) {
-      if (listType === "ul") flushList(key);
-      listType = "ol";
-      listItems.push({ type: "ol", text: olMatch[2] });
-      return;
-    }
-
-    if (line.match(/^[-*]\s+/)) {
-      if (listType === "ol") flushList(key);
-      listType = "ul";
-      listItems.push({ type: "ul", text: line.replace(/^[-*]\s+/, "") });
-      return;
-    }
-
-    if (listItems.length > 0) flushList(key);
-
-    if (line.startsWith("$$") && line.endsWith("$$")) {
-      elements.push(
-        <div key={key} className="my-3 overflow-x-auto bg-slate-950/60 border border-slate-700/60 rounded-xl px-4 py-3 text-center">
-          <MathRenderer math={line.slice(2, -2)} block={true} />
-        </div>
-      );
-      return;
-    }
-
-    if (line.trim() === "") {
-      elements.push(<div key={key} className="h-2" />);
-      return;
-    }
-
-    elements.push(
-      <p key={key} className="text-slate-200 leading-relaxed">{renderRichText(line)}</p>
-    );
-  });
-
-  if (inCode) flushCode("code-end");
-  if (listItems.length > 0) flushList("list-end");
-  if (tableRows.length > 0) flushTable("tbl-end");
-
-  return <div className="space-y-1.5 text-xs">{elements}</div>;
-}
-
-function renderRichText(text: string): React.ReactNode {
-  if (!text) return null;
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**"))
-      return <strong key={i} className="font-bold text-white">{part.slice(2, -2)}</strong>;
-    if (part.startsWith("*") && part.endsWith("*") && part.length > 2)
-      return <em key={i} className="italic text-slate-300">{part.slice(1, -1)}</em>;
-    if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={i} className="bg-slate-800 text-cyan-300 px-1 py-0.5 rounded text-[11px] font-mono">{part.slice(1, -1)}</code>;
-    if (part.startsWith("$$") && part.endsWith("$$"))
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
-      return <MathRenderer key={i} math={part.slice(1, -1)} block={false} />;
-    return <span key={i}>{part}</span>;
-  });
-}
-
 // Compute total question count across all exams
 function getTotalQuestionCount(): number {
   let total = 0;
@@ -411,6 +218,7 @@ export default function Home() {
   const [isRankEstimatorOpen, setIsRankEstimatorOpen] = useState(false);
   const [isQuestionSearchOpen, setIsQuestionSearchOpen] = useState(false);
   const [isResultReviewModalOpen, setIsResultReviewModalOpen] = useState(false);
+  const [resultFilter, setResultFilter] = useState<"all" | "correct" | "wrong" | "skipped">("all");
   const [isGatePyqModalOpen, setIsGatePyqModalOpen] = useState(false);
   const [isHighlightedTopicsOpen, setIsHighlightedTopicsOpen] = useState(false);
   const [isMadeEasyModalOpen, setIsMadeEasyModalOpen] = useState(false);
@@ -2355,61 +2163,235 @@ export default function Home() {
             )}
 
             {/* Detailed Solution Review */}
-            <div className="text-left space-y-3">
-              <h3 className="text-sm font-bold text-slate-300 flex items-center gap-2">
-                <span className="w-1 h-4 rounded-full bg-cyan-400 inline-block" />
-                Detailed Solutions &amp; Step-by-Step Breakdown
-              </h3>
-              {activeQuestions.map((q, idx) => {
-                const ans = userAnswers[q.id];
-                const isQCorrect = isQuestionAnswerCorrect(q, ans);
-                const isSkipped = isQuestionSkipped(ans, q);
-                const userSelected = getSelectedIndices(ans);
-                const correctList = (q.correctAnswerIndices && q.correctAnswerIndices.length > 0)
-                  ? q.correctAnswerIndices
-                  : [q.correctAnswerIndex];
+            <div className="text-left space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2">
+                  <span className="w-1 h-4 rounded-full bg-cyan-400 inline-block" />
+                  Detailed Solutions &amp; Step-by-Step Breakdown
+                </h3>
 
-                const userText = q.questionType === "NAT"
-                  ? (ans?.natValue ? ans.natValue : "Not Answered")
-                  : userSelected.map(i => `${String.fromCharCode(65 + i)}: ${q.options[i]}`).join(" | ");
-                const correctText = q.questionType === "NAT"
-                  ? (q.natAnswer !== undefined ? String(q.natAnswer) : (q.options && q.options[q.correctAnswerIndex] ? q.options[q.correctAnswerIndex] : "Refer solution"))
-                  : correctList.map(i => `${String.fromCharCode(65 + i)}: ${q.options[i]}`).join(" | ");
+                {/* Filter Tabs */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { key: "all", label: `All (${activeQuestions.length})`, active: "bg-blue-600 border-blue-400 text-white" },
+                      { key: "correct", label: `✓ Correct (${correctCount})`, active: "bg-emerald-600 border-emerald-400 text-white" },
+                      { key: "wrong", label: `✗ Wrong (${incorrectCount})`, active: "bg-rose-600 border-rose-400 text-white" },
+                      { key: "skipped", label: `— Skipped (${skippedCount})`, active: "bg-amber-600 border-amber-400 text-white" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setResultFilter(tab.key)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                        resultFilter === tab.key
+                          ? tab.active
+                          : "bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                return (
-                  <div key={q.id} className={`p-5 rounded-2xl border text-xs ${isSkipped ? "bg-white/[0.02] border-white/[0.07]" : isQCorrect ? "bg-emerald-950/20 border-emerald-500/20" : "bg-rose-950/20 border-rose-500/20"}`}>
-                    <div className="flex justify-between items-start mb-3 gap-2">
-                      <div className="flex items-start gap-2">
-                        <span className={`w-6 h-6 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5 ${isSkipped ? "bg-white/10 text-slate-400" : isQCorrect ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"}`}>{isSkipped ? "–" : isQCorrect ? "✓" : "✗"}</span>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            {isMSQQuestion(q) && (
-                              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-black border border-amber-500/30">MSQ</span>
-                            )}
-                            {q.concept && <span className="text-[10px] text-slate-400 font-medium">{q.concept}</span>}
+              {/* Quick Question Status Strip */}
+              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  Question Map (Click any number to jump)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeQuestions.map((q, idx) => {
+                    const ans = userAnswers[q.id];
+                    const isQCorrect = isQuestionAnswerCorrect(q, ans);
+                    const isSkipped = isQuestionSkipped(ans, q);
+                    return (
+                      <button
+                        key={q.id}
+                        onClick={() => {
+                          setResultFilter("all");
+                          setTimeout(() => {
+                            document.getElementById(`result-q-${q.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }, 40);
+                        }}
+                        title={`Q${idx + 1}: ${isSkipped ? "Skipped" : isQCorrect ? "Correct" : "Wrong"}`}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-black border transition cursor-pointer flex items-center gap-1 ${
+                          isSkipped
+                            ? "bg-slate-800/80 border-slate-700 text-slate-400 hover:border-slate-500"
+                            : isQCorrect
+                            ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
+                            : "bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25"
+                        }`}
+                      >
+                        <span>Q{idx + 1}</span>
+                        <span>{isSkipped ? "–" : isQCorrect ? "✓" : "✗"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {activeQuestions
+                .map((q, idx) => ({ q, idx }))
+                .filter(({ q }) => {
+                  const ans = userAnswers[q.id];
+                  const isQCorrect = isQuestionAnswerCorrect(q, ans);
+                  const isSkipped = isQuestionSkipped(ans, q);
+                  if (resultFilter === "correct") return isQCorrect;
+                  if (resultFilter === "wrong") return !isSkipped && !isQCorrect;
+                  if (resultFilter === "skipped") return isSkipped;
+                  return true;
+                })
+                .map(({ q, idx }) => {
+                  const ans = userAnswers[q.id];
+                  const isQCorrect = isQuestionAnswerCorrect(q, ans);
+                  const isSkipped = isQuestionSkipped(ans, q);
+                  const userSelected = getSelectedIndices(ans);
+                  const correctList = (q.correctAnswerIndices && q.correctAnswerIndices.length > 0)
+                    ? q.correctAnswerIndices
+                    : [q.correctAnswerIndex];
+
+                  const qMarks = q.marks ?? 1;
+                  const qNeg = q.negativeMarks ?? (q.questionType === "NAT" || q.questionType === "MSQ" ? 0 : Number((qMarks / 3).toFixed(2)));
+                  const marksLabel = isSkipped
+                    ? "Skipped · 0"
+                    : isQCorrect
+                    ? `Correct · +${qMarks}`
+                    : `Wrong · ${qNeg > 0 ? `-${qNeg}` : "0"}`;
+
+                  return (
+                    <div
+                      key={q.id}
+                      id={`result-q-${q.id}`}
+                      className={`p-5 rounded-2xl border text-xs ${
+                        isSkipped
+                          ? "bg-white/[0.02] border-slate-700/70"
+                          : isQCorrect
+                          ? "bg-emerald-950/20 border-emerald-500/30"
+                          : "bg-rose-950/25 border-rose-500/35"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-3 gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <span
+                            className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                              isSkipped
+                                ? "bg-slate-800 text-slate-400"
+                                : isQCorrect
+                                ? "bg-emerald-500/20 text-emerald-400"
+                                : "bg-rose-500/20 text-rose-400"
+                            }`}
+                          >
+                            {isSkipped ? "–" : isQCorrect ? "✓" : "✗"}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                              <span className="text-[11px] font-black text-white bg-slate-800 px-2 py-0.5 rounded-md border border-slate-700">
+                                Q{idx + 1}
+                              </span>
+                              <span
+                                className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
+                                  isSkipped
+                                    ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                                    : isQCorrect
+                                    ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                                    : "bg-rose-500/15 border-rose-500/30 text-rose-300"
+                                }`}
+                              >
+                                {marksLabel}
+                              </span>
+                              {isMSQQuestion(q) && (
+                                <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-black border border-amber-500/30">
+                                  MSQ
+                                </span>
+                              )}
+                              {q.questionType === "NAT" && (
+                                <span className="text-[10px] bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded font-black border border-cyan-500/30">
+                                  NAT
+                                </span>
+                              )}
+                              {q.concept && <span className="text-[10px] text-slate-400 font-medium">{q.concept}</span>}
+                            </div>
+                            <div className="font-semibold text-slate-100 text-sm leading-relaxed whitespace-pre-line break-words">
+                              {renderTextWithMath(cleanQuestionText(q.text))}
+                            </div>
                           </div>
-                          <div className="font-semibold text-slate-200 text-sm leading-relaxed">{cleanQuestionText(q.text)}</div>
                         </div>
+                        <button
+                          onClick={() => trySimilarQuestion(q)}
+                          className="text-[11px] text-cyan-400 hover:underline font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          Try Similar →
+                        </button>
                       </div>
-                      <button onClick={() => trySimilarQuestion(q)} className="text-[11px] text-cyan-400 hover:underline font-bold whitespace-nowrap shrink-0">Try Similar →</button>
-                    </div>
-                    <div className="ml-8">
-                      <div className="text-[11px] text-slate-400 mb-2 flex flex-col sm:flex-row gap-2">
-                        {!isSkipped && !isQCorrect && (
-                          <span>Your answer: <strong className="text-rose-400">{userText || "None"}</strong></span>
+
+                      <div className="sm:ml-9 space-y-2.5">
+                        {/* Answer Comparison Box */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                          <div
+                            className={`px-3 py-2 rounded-xl border ${
+                              isSkipped
+                                ? "bg-slate-900/60 border-slate-700/60 text-slate-400"
+                                : isQCorrect
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                                : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+                            }`}
+                          >
+                            <span className="text-[10px] uppercase tracking-wider font-bold block opacity-75 mb-0.5">
+                              Your Answer
+                            </span>
+                            {isSkipped ? (
+                              <span className="font-bold">Not Attempted</span>
+                            ) : q.questionType === "NAT" ? (
+                              <span className="font-bold">{ans?.natValue || "None"}</span>
+                            ) : (
+                              <div className="font-bold space-y-0.5">
+                                {userSelected.map((oi) => (
+                                  <div key={oi}>
+                                    {String.fromCharCode(65 + oi)}: {renderTextWithMath(q.options[oi] ?? "")}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="px-3 py-2 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+                            <span className="text-[10px] uppercase tracking-wider font-bold block opacity-75 mb-0.5">
+                              Correct Answer
+                            </span>
+                            {q.questionType === "NAT" ? (
+                              <span className="font-bold">
+                                {q.natAnswer !== undefined
+                                  ? String(q.natAnswer)
+                                  : q.options && q.options[q.correctAnswerIndex]
+                                  ? q.options[q.correctAnswerIndex]
+                                  : "Refer solution"}
+                              </span>
+                            ) : (
+                              <div className="font-bold space-y-0.5">
+                                {correctList.map((oi) => (
+                                  <div key={oi}>
+                                    {String.fromCharCode(65 + oi)}: {renderTextWithMath(q.options[oi] ?? "")}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Step-by-Step Solution */}
+                        {q.explanation && (
+                          <div className="p-3.5 bg-slate-950/75 rounded-xl border border-slate-800">
+                            <div className="text-[10px] font-black text-cyan-400 uppercase tracking-wider mb-1.5">
+                              💡 Step-by-Step Solution
+                            </div>
+                            {renderFormattedSolution(q.explanation)}
+                          </div>
                         )}
-                        {!isSkipped && isQCorrect && (
-                          <span>Your answer: <strong className="text-emerald-400">{userText}</strong></span>
-                        )}
-                        <span>Correct: <strong className="text-emerald-400">{correctText}</strong></span>
-                      </div>
-                      <div className="p-3 bg-white/[0.03] rounded-xl border border-white/[0.06]">
-                        {renderFormattedSolution(q.explanation)}
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
 
             <button onClick={() => setCurrentScreen("dashboard")} className="w-full py-4 btn-3d-green font-black text-sm rounded-2xl cursor-pointer">Back to Dashboard 🚀</button>
