@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { EXAMS_DATA, Question, Subject } from "../data/quizData";
+import { Question } from "../data/quizData";
+import { PYQ_SUBJECT_CATALOG } from "../data/pyqMapper";
 import { renderQuestionText } from "../lib/formatMathText";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   onStartPyqQuiz: (questions: Question[], title: string) => void;
 }
 
-type YearRangePreset = "all" | "last5" | "last3" | "2026" | "2025" | "2024" | "2023" | "2022" | "older";
+type YearRangePreset = "all" | "last5" | "last3" | "2026" | "2025" | "2024" | "2023" | "2022";
 type SortOrder = "newest" | "oldest" | "shuffle";
 type TypeFilter = "ALL" | "MCQ" | "MSQ" | "NAT";
 
@@ -28,61 +29,32 @@ function getNormalizedType(q: Question): "MCQ" | "MSQ" | "NAT" {
 }
 
 export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Props) {
-  // Collect GATE CS subjects (excluding Made Easy TWT chapters)
-  const gateSubjects = useMemo(() => {
-    const gateExam = EXAMS_DATA[0];
-    if (!gateExam) return [];
-    const rawSubjects: Subject[] = gateExam.branches
-      ? gateExam.branches.flatMap((b) => b.subjects)
-      : gateExam.subjects || [];
-
-    return rawSubjects
-      .map((subj) => {
-        const chapters = subj.chapters
-          .filter((ch) => !ch.id.includes("twt") && !ch.name.toLowerCase().includes("topic wise test"))
-          .map((ch) => {
-            const pyqs = ch.questions.filter((q) => extractGateYear(q.year) !== null);
-            return { ...ch, pyqs };
-          });
-        const totalPyqs = chapters.reduce((sum, c) => sum + c.pyqs.length, 0);
-        return { id: subj.id, name: subj.name, chapters, totalPyqs };
-      })
-      .filter((s) => s.chapters.length > 0 && s.totalPyqs > 0);
-  }, []);
-
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(() => {
-    const coa = gateSubjects.find((s) => s.id === "gate-cs-coa");
-    return coa ? coa.id : gateSubjects[0]?.id || "";
-  });
-
-  const activeSubject = useMemo(
-    () => gateSubjects.find((s) => s.id === selectedSubjectId) || gateSubjects[0],
-    [gateSubjects, selectedSubjectId]
-  );
-
-  const [selectedChapterId, setSelectedChapterId] = useState<string>("all");
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>("coa");
+  const [selectedTopicId, setSelectedTopicId] = useState<string>("all");
   const [yearPreset, setYearPreset] = useState<YearRangePreset>("last5");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
 
-  // Reset chapter selection when subject changes if current chapter doesn't belong to new subject
-  const effectiveChapterId = useMemo(() => {
-    if (selectedChapterId === "all") return "all";
-    const exists = activeSubject?.chapters.some((c) => c.id === selectedChapterId);
-    return exists ? selectedChapterId : "all";
-  }, [activeSubject, selectedChapterId]);
+  const activeSubject = useMemo(
+    () => PYQ_SUBJECT_CATALOG.find((s) => s.id === selectedSubjectId) || PYQ_SUBJECT_CATALOG[0],
+    [selectedSubjectId]
+  );
 
-  const baseChapterPyqs = useMemo(() => {
+  const effectiveTopicId = useMemo(() => {
+    if (selectedTopicId === "all") return "all";
+    const exists = activeSubject?.topics.some((t) => t.id === selectedTopicId);
+    return exists ? selectedTopicId : "all";
+  }, [activeSubject, selectedTopicId]);
+
+  const baseTopicPyqs = useMemo(() => {
     if (!activeSubject) return [];
-    if (effectiveChapterId === "all") {
-      return activeSubject.chapters.flatMap((c) => c.pyqs);
-    }
-    const ch = activeSubject.chapters.find((c) => c.id === effectiveChapterId);
-    return ch ? ch.pyqs : [];
-  }, [activeSubject, effectiveChapterId]);
+    if (effectiveTopicId === "all") return activeSubject.allQuestions;
+    const topic = activeSubject.topics.find((t) => t.id === effectiveTopicId);
+    return topic ? topic.questions : [];
+  }, [activeSubject, effectiveTopicId]);
 
   const filteredPyqs = useMemo(() => {
-    const list = baseChapterPyqs.filter((q) => {
+    const list = baseTopicPyqs.filter((q) => {
       const yr = extractGateYear(q.year);
       if (yr === null) return false;
       if (yearPreset === "last5" && yr < 2022) return false;
@@ -92,7 +64,6 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
       if (yearPreset === "2024" && yr !== 2024) return false;
       if (yearPreset === "2023" && yr !== 2023) return false;
       if (yearPreset === "2022" && yr !== 2022) return false;
-      if (yearPreset === "older" && yr >= 2022) return false;
 
       if (typeFilter !== "ALL" && getNormalizedType(q) !== typeFilter) return false;
       return true;
@@ -105,9 +76,8 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
       return [...list].sort((a, b) => (extractGateYear(a.year) || 0) - (extractGateYear(b.year) || 0));
     }
     return list;
-  }, [baseChapterPyqs, yearPreset, typeFilter, sortOrder]);
+  }, [baseTopicPyqs, yearPreset, typeFilter, sortOrder]);
 
-  // Year-wise breakdown for filtered PYQs
   const yearBreakdown = useMemo(() => {
     const counts: Record<number, number> = {};
     for (const q of filteredPyqs) {
@@ -121,13 +91,13 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
 
   if (!isOpen) return null;
 
-  const selectedChapterName =
-    effectiveChapterId === "all"
+  const selectedTopicName =
+    effectiveTopicId === "all"
       ? "All Chapters"
-      : activeSubject?.chapters.find((c) => c.id === effectiveChapterId)?.name || "Chapter";
+      : activeSubject?.topics.find((t) => t.id === effectiveTopicId)?.name || "Chapter";
 
   const yearLabelMap: Record<YearRangePreset, string> = {
-    all: "All Years (10+ Yrs)",
+    all: "All Available Years (2022–2026)",
     last5: "Last 5 Years (2022–2026)",
     last3: "Last 3 Years (2024–2026)",
     "2026": "GATE 2026",
@@ -135,7 +105,6 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
     "2024": "GATE 2024",
     "2023": "GATE 2023",
     "2022": "GATE 2022",
-    older: "2021 & Older",
   };
 
   const handleStart = () => {
@@ -144,7 +113,7 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
     if (sortOrder === "shuffle") {
       toLaunch = [...filteredPyqs].sort(() => Math.random() - 0.5);
     }
-    const title = `PYQ Revision: ${activeSubject?.name} → ${selectedChapterName} (${yearLabelMap[yearPreset]})`;
+    const title = `PYQ Revision: ${activeSubject?.name} → ${selectedTopicName} (${yearLabelMap[yearPreset]})`;
     onClose();
     onStartPyqQuiz(toLaunch, title);
   };
@@ -160,10 +129,10 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
             </div>
             <div>
               <h2 className="text-base sm:text-xl font-black text-white tracking-tight">
-                Chapter-Wise PYQ Revision
+                GATE 2027 Chapter-Wise PYQ Revision
               </h2>
               <p className="text-xs text-slate-400">
-                Select any Subject &amp; Chapter to practice Last 5-Year / 10-Year GATE PYQs
+                13 Subjects &amp; Top 6 High-Weightage Chapters per Subject • Strictly Subject-Verified
               </p>
             </div>
           </div>
@@ -180,17 +149,17 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
           {/* Step 1: Subject */}
           <div>
             <label className="text-[11px] font-black uppercase tracking-wider text-indigo-400 mb-2 block">
-              1. Select Subject
+              1. Select Subject (13 GATE CS Subjects)
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-              {gateSubjects.map((subj) => {
+              {PYQ_SUBJECT_CATALOG.map((subj) => {
                 const isActive = subj.id === activeSubject?.id;
                 return (
                   <button
                     key={subj.id}
                     onClick={() => {
                       setSelectedSubjectId(subj.id);
-                      setSelectedChapterId("all");
+                      setSelectedTopicId("all");
                     }}
                     className={`text-left px-3 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center justify-between gap-2 ${
                       isActive
@@ -204,7 +173,7 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
                         isActive ? "bg-indigo-500 text-white" : "bg-slate-900 text-slate-400"
                       }`}
                     >
-                      {subj.totalPyqs}
+                      {subj.allQuestions.length}
                     </span>
                   </button>
                 );
@@ -212,45 +181,46 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
             </div>
           </div>
 
-          {/* Step 2: Chapter */}
+          {/* Step 2: Top 6 Ranked Chapters */}
           {activeSubject && (
             <div>
               <label className="text-[11px] font-black uppercase tracking-wider text-cyan-400 mb-2 block">
-                2. Select Chapter ({activeSubject.name})
+                2. Select Top Topic / Chapter ({activeSubject.name})
               </label>
               <div className="flex flex-wrap gap-2">
                 <button
-                  onClick={() => setSelectedChapterId("all")}
+                  onClick={() => setSelectedTopicId("all")}
                   className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
-                    effectiveChapterId === "all"
+                    effectiveTopicId === "all"
                       ? "bg-cyan-600/25 border-cyan-400 text-white"
                       : "bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500"
                   }`}
                 >
-                  <span>All Chapters</span>
+                  <span>All Topics</span>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-black">
-                    {activeSubject.totalPyqs}
+                    {activeSubject.allQuestions.length}
                   </span>
                 </button>
-                {activeSubject.chapters.map((ch) => {
-                  const isActive = effectiveChapterId === ch.id;
+                {activeSubject.topics.map((top) => {
+                  const isActive = effectiveTopicId === top.id;
                   return (
                     <button
-                      key={ch.id}
-                      onClick={() => setSelectedChapterId(ch.id)}
+                      key={top.id}
+                      onClick={() => setSelectedTopicId(top.id)}
                       className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
                         isActive
                           ? "bg-cyan-600/25 border-cyan-400 text-white shadow-md"
                           : "bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500"
                       }`}
                     >
-                      <span>{ch.name}</span>
+                      <span className="text-[10px] text-amber-400 font-black">#{top.rank}</span>
+                      <span>{top.name}</span>
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded font-black ${
                           isActive ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-400"
                         }`}
                       >
-                        {ch.pyqs.length}
+                        {top.questions.length}
                       </span>
                     </button>
                   );
@@ -269,14 +239,13 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
                 {(
                   [
                     ["last5", "Last 5 Years (2022–2026)"],
-                    ["all", "All Years (10+ Yrs)"],
                     ["last3", "Last 3 Years (2024–2026)"],
+                    ["all", "All Available"],
                     ["2026", "2026"],
                     ["2025", "2025"],
                     ["2024", "2024"],
                     ["2023", "2023"],
                     ["2022", "2022"],
-                    ["older", "2021 & Older"],
                   ] as [YearRangePreset, string][]
                 ).map(([key, label]) => (
                   <button
@@ -353,7 +322,7 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
                   {filteredPyqs.length} PYQs Ready to Practice
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  {activeSubject?.name} → {selectedChapterName} • {yearLabelMap[yearPreset]}
+                  {activeSubject?.name} → {selectedTopicName} • {yearLabelMap[yearPreset]}
                 </div>
               </div>
               {yearBreakdown.length > 0 && (
@@ -372,7 +341,7 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
 
             {filteredPyqs.length === 0 ? (
               <div className="text-xs text-slate-400 py-4 text-center">
-                No PYQs found for this filter combination. Try selecting &quot;All Years (10+ Yrs)&quot; or &quot;ALL&quot; question types.
+                No PYQs found for this filter combination. Try selecting &quot;All Available&quot; or &quot;ALL&quot; question types.
               </div>
             ) : (
               <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
@@ -392,11 +361,6 @@ export default function ChapterPyqModal({ isOpen, onClose, onStartPyqQuiz }: Pro
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">
                           {getNormalizedType(q)}
                         </span>
-                        {q.concept && (
-                          <span className="text-[10px] text-slate-400 truncate max-w-[220px]">
-                            {q.concept}
-                          </span>
-                        )}
                       </div>
                       <div className="text-xs text-slate-200 line-clamp-2">
                         {renderQuestionText(q.text)}

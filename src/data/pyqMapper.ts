@@ -1,133 +1,515 @@
 import { Question } from "./questionTypes";
 import { GATE_PYQ_PAPERS } from "./gatePyqData";
 
-// Maps question from GATE_PYQ_PAPERS to its relevant chapter
-function getChapterForQuestion(q: Question): string | null {
-  const c = (q.concept || "").toLowerCase();
-  const t = (q.text || "").toLowerCase();
+export type SubjectKey =
+  | "dbms"
+  | "ds"
+  | "algo"
+  | "cn"
+  | "os"
+  | "cprog"
+  | "coa"
+  | "dl"
+  | "toc"
+  | "cd"
+  | "dm"
+  | "em"
+  | "ga";
 
-  // Linear Algebra
-  if (c.includes("linear algebra") || c.includes("eigen") || c.includes("matrix") || c.includes("determinant") || c.includes("rank") || t.includes("eigenvalue") || t.includes("eigenvector") || t.includes("rank of matrix")) {
-    return "em-la";
+export interface PyqTopicBucket {
+  id: string;
+  name: string;
+  rank: number;
+  questions: Question[];
+}
+
+export interface PyqSubjectCatalog {
+  id: SubjectKey;
+  name: string;
+  topics: PyqTopicBucket[];
+  allQuestions: Question[];
+}
+
+interface TopicDef {
+  id: string;
+  name: string;
+  rank: number;
+  legacyChapterId: string;
+}
+
+const SUBJECT_DEFS: { id: SubjectKey; name: string; topics: TopicDef[] }[] = [
+  {
+    id: "coa",
+    name: "Computer Organization and Architecture",
+    topics: [
+      { id: "coa-cache", name: "Cache memory and performance", rank: 1, legacyChapterId: "coa-cache" },
+      { id: "coa-pipe", name: "Instruction pipelining and hazards", rank: 2, legacyChapterId: "coa-pipeline" },
+      { id: "coa-isa", name: "Instruction sets, encoding and execution", rank: 3, legacyChapterId: "coa-cache" },
+      { id: "coa-io", name: "I/O, interrupts and DMA", rank: 4, legacyChapterId: "coa-cache" },
+      { id: "coa-mem", name: "Main memory and interfacing", rank: 5, legacyChapterId: "coa-cache" },
+      { id: "coa-alu", name: "Datapath, ALU and control unit", rank: 6, legacyChapterId: "coa-pipeline" },
+    ],
+  },
+  {
+    id: "os",
+    name: "Operating Systems",
+    topics: [
+      { id: "os-sched", name: "CPU scheduling", rank: 1, legacyChapterId: "os-sched" },
+      { id: "os-vm", name: "Paging, virtual memory and TLB", rank: 2, legacyChapterId: "os-mem" },
+      { id: "os-proc", name: "Processes, threads and system calls", rank: 3, legacyChapterId: "os-sched" },
+      { id: "os-sync", name: "Process synchronization and semaphores", rank: 4, legacyChapterId: "os-deadlock" },
+      { id: "os-dead", name: "Deadlocks and resource allocation", rank: 5, legacyChapterId: "os-deadlock" },
+      { id: "os-page", name: "Page replacement and demand paging", rank: 6, legacyChapterId: "os-mem" },
+    ],
+  },
+  {
+    id: "dbms",
+    name: "DBMS",
+    topics: [
+      { id: "dbms-norm", name: "Database normalization", rank: 1, legacyChapterId: "dbms-norm" },
+      { id: "dbms-sql", name: "SQL queries", rank: 2, legacyChapterId: "dbms-sql" },
+      { id: "dbms-index", name: "Indexing and B/B+ trees", rank: 3, legacyChapterId: "dbms-sql" },
+      { id: "dbms-serial", name: "Serializability and schedule properties", rank: 4, legacyChapterId: "dbms-sql" },
+      { id: "dbms-conc", name: "Concurrency protocols and transactions", rank: 5, legacyChapterId: "dbms-sql" },
+      { id: "dbms-fd", name: "Functional dependencies and keys", rank: 6, legacyChapterId: "dbms-norm" },
+    ],
+  },
+  {
+    id: "cn",
+    name: "Computer Networks",
+    topics: [
+      { id: "cn-ip", name: "IP addressing, subnetting and CIDR", rank: 1, legacyChapterId: "cn-net" },
+      { id: "cn-eth", name: "Ethernet and medium access", rank: 2, legacyChapterId: "cn-dll" },
+      { id: "cn-dll", name: "Data link flow control and ARQ", rank: 3, legacyChapterId: "cn-dll" },
+      { id: "cn-tcp-cong", name: "TCP windows and congestion control", rank: 4, legacyChapterId: "cn-net" },
+      { id: "cn-frag", name: "IPv4 fragmentation", rank: 5, legacyChapterId: "cn-net" },
+      { id: "cn-tcp-conn", name: "TCP connections and socket API", rank: 6, legacyChapterId: "cn-net" },
+    ],
+  },
+  {
+    id: "ds",
+    name: "Data Structures",
+    topics: [
+      { id: "ds-bst", name: "Binary search trees", rank: 1, legacyChapterId: "ds-trees" },
+      { id: "ds-heap", name: "Heaps and priority queues", rank: 2, legacyChapterId: "ds-trees" },
+      { id: "ds-stack", name: "Stacks and queues", rank: 3, legacyChapterId: "ds-linear" },
+      { id: "ds-bt", name: "Binary trees and traversal", rank: 4, legacyChapterId: "ds-trees" },
+      { id: "ds-ll", name: "Linked lists", rank: 5, legacyChapterId: "ds-linear" },
+      { id: "ds-ops", name: "Data structure operations and complexity", rank: 6, legacyChapterId: "ds-linear" },
+    ],
+  },
+  {
+    id: "algo",
+    name: "Algorithms",
+    topics: [
+      { id: "algo-mst", name: "Minimum spanning trees", rank: 1, legacyChapterId: "algo-graph" },
+      { id: "algo-asym", name: "Asymptotic analysis", rank: 2, legacyChapterId: "algo-dp" },
+      { id: "algo-graph", name: "Graph traversals and ordering", rank: 3, legacyChapterId: "algo-graph" },
+      { id: "algo-design", name: "Algorithm design and tracing", rank: 4, legacyChapterId: "algo-dp" },
+      { id: "algo-rec", name: "Recurrences and divide-and-conquer", rank: 5, legacyChapterId: "algo-dp" },
+      { id: "algo-sort", name: "Sorting", rank: 6, legacyChapterId: "algo-sort" },
+    ],
+  },
+  {
+    id: "cprog",
+    name: "C Programming",
+    topics: [
+      { id: "c-loops", name: "Loops and program output", rank: 1, legacyChapterId: "ds-linear" },
+      { id: "c-func", name: "Functions, parameters and scope", rank: 2, legacyChapterId: "ds-linear" },
+      { id: "c-ptr", name: "Pointers and pointer arithmetic", rank: 3, legacyChapterId: "ds-linear" },
+      { id: "c-rec", name: "Recursion and function tracing", rank: 4, legacyChapterId: "ds-linear" },
+      { id: "c-str", name: "Strings and character arrays", rank: 5, legacyChapterId: "ds-linear" },
+      { id: "c-arr", name: "Multidimensional arrays and indexing", rank: 6, legacyChapterId: "ds-linear" },
+    ],
+  },
+  {
+    id: "dl",
+    name: "Digital Logic",
+    topics: [
+      { id: "dl-num", name: "Number representation and arithmetic", rank: 1, legacyChapterId: "dl-bool" },
+      { id: "dl-comb", name: "Combinational circuits", rank: 2, legacyChapterId: "dl-bool" },
+      { id: "dl-bool", name: "Boolean identities and canonical forms", rank: 3, legacyChapterId: "dl-bool" },
+      { id: "dl-fp", name: "Floating-point and IEEE 754", rank: 4, legacyChapterId: "dl-bool" },
+      { id: "dl-kmap", name: "Karnaugh maps and logic minimization", rank: 5, legacyChapterId: "dl-bool" },
+      { id: "dl-seq", name: "Sequential circuits and flip-flops", rank: 6, legacyChapterId: "dl-seq" },
+    ],
+  },
+  {
+    id: "toc",
+    name: "Theory of Computation",
+    topics: [
+      { id: "toc-fa", name: "Finite automata and minimization", rank: 1, legacyChapterId: "toc-fa" },
+      { id: "toc-cfg", name: "Context-free languages and grammars", rank: 2, legacyChapterId: "toc-cfg" },
+      { id: "toc-re", name: "Regular expressions and regular languages", rank: 3, legacyChapterId: "toc-fa" },
+      { id: "toc-tm", name: "Decidability and Turing machines", rank: 4, legacyChapterId: "toc-tm" },
+      { id: "toc-clos", name: "Language classification and closure", rank: 5, legacyChapterId: "toc-tm" },
+      { id: "toc-pda", name: "Pushdown automata", rank: 6, legacyChapterId: "toc-cfg" },
+    ],
+  },
+  {
+    id: "cd",
+    name: "Compiler Design",
+    topics: [
+      { id: "cd-parse", name: "Parsing and grammar properties", rank: 1, legacyChapterId: "cd-parse" },
+      { id: "cd-sdt", name: "Syntax-directed translation", rank: 2, legacyChapterId: "cd-parse" },
+      { id: "cd-lr", name: "LR parsing", rank: 3, legacyChapterId: "cd-parse" },
+      { id: "cd-opt", name: "Code optimization and data-flow analysis", rank: 4, legacyChapterId: "cd-parse" },
+      { id: "cd-phase", name: "Compiler phases", rank: 5, legacyChapterId: "cd-parse" },
+      { id: "cd-ll", name: "LL parsing, FIRST and FOLLOW", rank: 6, legacyChapterId: "cd-parse" },
+    ],
+  },
+  {
+    id: "dm",
+    name: "Discrete Mathematics",
+    topics: [
+      { id: "dm-graph", name: "Graph connectivity, degree and properties", rank: 1, legacyChapterId: "em-dm" },
+      { id: "dm-set", name: "Sets, relations and functions", rank: 2, legacyChapterId: "em-dm" },
+      { id: "dm-group", name: "Groups, monoids and algebraic structures", rank: 3, legacyChapterId: "em-dm" },
+      { id: "dm-comb", name: "Combinatorial counting", rank: 4, legacyChapterId: "em-dm" },
+      { id: "dm-fol", name: "First-order logic", rank: 5, legacyChapterId: "em-dm" },
+      { id: "dm-rec", name: "Recurrences and generating functions", rank: 6, legacyChapterId: "em-dm" },
+    ],
+  },
+  {
+    id: "em",
+    name: "Engineering Mathematics",
+    topics: [
+      { id: "em-rv", name: "Random variables and probability distributions", rank: 1, legacyChapterId: "em-prob" },
+      { id: "em-eigen", name: "Eigenvalues and eigenvectors", rank: 2, legacyChapterId: "em-la" },
+      { id: "em-linsys", name: "Linear systems, rank and LU decomposition", rank: 3, legacyChapterId: "em-la" },
+      { id: "em-prob", name: "Counting and basic probability", rank: 4, legacyChapterId: "em-prob" },
+      { id: "em-mat", name: "Matrices and determinants", rank: 5, legacyChapterId: "em-la" },
+      { id: "em-calc", name: "Limits and continuity", rank: 6, legacyChapterId: "em-la" },
+    ],
+  },
+  {
+    id: "ga",
+    name: "General Aptitude",
+    topics: [
+      { id: "ga-vocab", name: "Vocabulary and word choice", rank: 1, legacyChapterId: "ga-quant" },
+      { id: "ga-alg", name: "Algebra and number properties", rank: 2, legacyChapterId: "ga-quant" },
+      { id: "ga-logic", name: "Deduction and logic", rank: 3, legacyChapterId: "ga-quant" },
+      { id: "ga-ratio", name: "Ratios, percentages and arithmetic", rank: 4, legacyChapterId: "ga-quant" },
+      { id: "ga-geom", name: "Geometry and mensuration", rank: 5, legacyChapterId: "ga-quant" },
+      { id: "ga-prob", name: "Probability and counting", rank: 6, legacyChapterId: "ga-quant" },
+    ],
+  },
+];
+
+/**
+ * Classifies a GATE PYQ into its true SubjectKey using word-boundary-safe rules
+ * primarily on the actual question text, falling back to concept prefix only when needed.
+ */
+export function classifyPyqSubject(q: Question): SubjectKey | null {
+  const t = (q.text || "").toLowerCase();
+  const c = (q.concept || "").toLowerCase();
+  const id = (q.id || "").toLowerCase();
+
+  // 0. General Aptitude (Q01-Q10 in GATE CS papers are always GA)
+  if (/-q0?[1-9]$|-q10$/.test(id) || c.startsWith("general aptitude")) {
+    return "ga";
   }
-  // Discrete Math
-  if (c.includes("graph theory") || c.includes("discrete") || c.includes("relation") || c.includes("combinatorics") || c.includes("pigeonhole") || c.includes("eulerian") || c.includes("planar") || c.includes("spanning tree") || c.includes("hamiltonian") || c.includes("chromatic") || c.includes("lattice") || c.includes("predicate") || c.includes("propositional")) {
-    return "em-dm";
+
+  // 1. C Programming
+  if (
+    /#include\s*<|printf\s*\(|scanf\s*\(|\bint\s+main\s*\(|\bstruct\s+\w+|\bvoid\s+\w+\s*\(|following\s+(?:ansi[- ]?)?c\s+(?:program|code|function)/.test(
+      t
+    )
+  ) {
+    return "cprog";
   }
-  // Probability & Statistics
-  if (c.includes("probability") || c.includes("poisson") || c.includes("bayes") || c.includes("expectation") || c.includes("binomial") || c.includes("normal distribution") || c.includes("random variable") || t.includes("probability") || t.includes("variance") || t.includes("expected value") || t.includes("dice") || t.includes("coin")) {
-    return "em-prob";
+
+  // 2. Computer Networks
+  if (
+    /\b(ipv4|ipv6|ip\s+address|subnet|cidr|router|routing\s+table|forwarding\s+table|bgp|ospf|rip|distance\s+vector|link\s+state|tcp|udp|congestion\s+window|cwnd|mss|rtt|three[- ]way\s+handshake|ethernet|csma|aloha|go[- ]back[- ]n|selective\s+repeat|stop[- ]and[- ]wait|sliding\s+window|crc|framing|arp|dns|http|socket|mtu|fragmentation|datagram|mac\s+address)\b/.test(
+      t
+    )
+  ) {
+    return "cn";
   }
-  // Sequential Circuits (Check this BEFORE general digital logic)
-  if (c.includes("flip-flop") || c.includes("counter") || c.includes("sequential") || c.includes("shift register") || c.includes("mealy") || c.includes("moore") || t.includes("flip-flop") || t.includes("clock pulse") || t.includes("jk flip") || t.includes("d flip") || t.includes("t flip") || t.includes("mod-")) {
-    return "dl-seq";
+
+  // 3. DBMS
+  if (
+    /\b(sql|select\s+[\s\S]*\bfrom\b|relational\s+algebra|relational\s+schema|relational\s+(?:data\s+)?model|natural\s+join|outer\s+join|group\s+by|having\b|tuple\s+relational|b\+?\s*-?\s*tree|b\+\s*tree|functional\s+dependenc|bcnf|3nf|2nf|1nf|normal\s+form|candidate\s+key|superkey|foreign\s+key|serializab|conflict\s+serializable|view\s+serializable|2pl|two[- ]phase\s+locking|timestamp\s+ordering|acid|dirty\s+read|lossless\s+join|dependency\s+preserv)\b/.test(
+      t
+    )
+  ) {
+    return "dbms";
   }
-  // Boolean & K-Map / Digital Logic
-  if (c.includes("digital logic") || c.includes("k-map") || c.includes("multiplexer") || c.includes("adder") || c.includes("boolean") || c.includes("logic gates") || c.includes("decoder") || c.includes("minterm") || c.includes("maxterm") || c.includes("hazard") || t.includes("k-map") || t.includes("multiplexer") || t.includes("boolean")) {
-    return "dl-bool";
+
+  // 4. Operating Systems
+  if (
+    /\b(cpu\s+scheduling|fcfs|sjf|srtf|round\s+robin|turnaround\s+time|waiting\s+time|burst\s+time|arrival\s+time|gantt|semaphore|mutex|critical\s+section|deadlock|banker|resource[- ]allocation\s+graph|fork\s*\(|system\s+call|context\s+switch|page\s+table|page\s+fault|page\s+replacement|demand\s+paging|virtual\s+address|physical\s+address|virtual\s+memory|tlb|belady|lru|fifo\s+page|optimal\s+page|thrashing|thread)\b/.test(
+      t
+    )
+  ) {
+    return "os";
   }
-  // Pipelining
-  if (c.includes("pipeline") || c.includes("pipelining") || c.includes("hazard") || c.includes("speedup") || t.includes("pipeline") || t.includes("speedup")) {
-    return "coa-pipeline";
+
+  // 5. Computer Organization & Architecture (including Disk I/O, DMA, Cache, Pipeline, ISA)
+  if (
+    /\b(cache|direct[- ]mapped|set[- ]associative|fully\s+associative|write[- ]back|write[- ]through|hit\s+rate|miss\s+penalty|emat|pipeline|pipelined|data\s+hazard|control\s+hazard|stall|speedup|cpi|clock\s+cycle|clock\s+frequency|mips|risc|cisc|instruction\s+set|addressing\s+mode|microoperation|alu|datapath|control\s+unit|dma|interrupt|memory\s+interleaving|main\s+memory|chip\s+select|rotation\s+speed|seek\s+time|rpm|disk\s+drive)\b/.test(
+      t
+    )
+  ) {
+    return "coa";
   }
-  // Cache & Memory
-  if (c.includes("cache") || c.includes("memory hierarchy") || c.includes("emat") || c.includes("tag") || c.includes("set associative") || c.includes("direct mapped") || t.includes("cache") || c.includes("coa – memory") || c.includes("coa – circuit") || c.includes("coa – risc") || c.includes("coa – instruction") || c.includes("coa – i/o") || c.includes("coa – floating point")) {
-    return "coa-cache";
+
+  // 6. Digital Logic
+  if (
+    /\b(k[- ]map|karnaugh|minterm|maxterm|boolean\s+(?:function|expression|algebra|circuit)|logic\s+gate|nand|nor|xor|xnor|multiplexer|mux|demultiplexer|decoder|encoder|half\s+adder|full\s+adder|flip[- ]flop|jk\s+flip|d\s+flip|t\s+flip|sr\s+flip|synchronous\s+counter|ripple\s+counter|saturating\s+.*counter|shift\s+register|ieee\s*754|floating[- ]point|2's\s+complement|two's\s+complement|1's\s+complement|bcd|combinational\s+circuit|sequential\s+circuit|sequential\s+machine|prime\s+implicant)\b/.test(
+      t
+    )
+  ) {
+    return "dl";
   }
-  // Trees & BST
-  if (c.includes("tree") || c.includes("bst") || c.includes("avl") || c.includes("heap") || c.includes("b-tree") || t.includes("binary search tree") || t.includes("inorder") || t.includes("preorder") || t.includes("postorder") || t.includes("traversal")) {
-    return "ds-trees";
+
+  // 7. Compiler Design
+  if (
+    /\b(lexical\s+analy|token|parser|parsing|ll\(1\)|lr\(0\)|slr|lalr|clr|lr\(1\)|first\s*\(|follow\s*\(|shift[- ]reduce|reduce[- ]reduce|syntax[- ]directed|sdt|s[- ]attributed|l[- ]attributed|three[- ]address\s+code|tac|basic\s+block|control\s+flow\s+graph|live\s+variable|reaching\s+definition|data[- ]flow\s+analysis|backpatching|activation\s+record|static\s+single\s+assignment|ssa|symbol\s+table|viable\s+prefix|left\s+recursion|left\s+factoring|dangling\s+else)\b/.test(
+      t
+    )
+  ) {
+    return "cd";
   }
-  // Linear DS (Stack, Queue, Hash, Array, Linked List)
-  if (c.includes("stack") || c.includes("queue") || c.includes("hash") || c.includes("linked list") || c.includes("array") || c.includes("c programming") || t.includes("postfix") || t.includes("infix") || t.includes("hash table") || c.includes("ds – stack") || c.includes("ds – amortized")) {
-    return "ds-linear";
+
+  // 8. Theory of Computation
+  if (
+    /\b(dfa|nfa|finite\s+automata|finite\s+state\s+machine|mealy|moore|regular\s+expression|regular\s+language|pumping\s+lemma|myhill[- ]nerode|context[- ]free|cfg|chomsky\s+normal\s+form|cnf|greibach|pushdown\s+automata|pda|turing\s+machine|decidable|undecidable|recursively\s+enumerable|recursive\s+language|halting\s+problem|rice's\s+theorem|closure\s+propert|ambiguous\s+grammar)\b/.test(
+      t
+    )
+  ) {
+    return "toc";
   }
-  // Sorting & Searching
-  if (c.includes("sorting") || c.includes("binary search") || c.includes("quick sort") || c.includes("merge sort") || c.includes("heap sort") || c.includes("bubble sort") || c.includes("insertion sort") || t.includes("quicksort") || t.includes("mergesort")) {
-    return "algo-sort";
+
+  // 9. Data Structures
+  if (
+    /\b(binary\s+search\s+tree|bst|avl\s+tree|red[- ]black|binary\s+tree|inorder|preorder|postorder|level\s+order|min[- ]heap|max[- ]heap|binary\s+heap|priority\s+queue|linked\s+list|doubly\s+linked|circular\s+linked|stack\s+data\s+structure|postfix|infix|prefix\s+expression|hash\s+table|linear\s+probing|quadratic\s+probing|double\s+hashing|separate\s+chaining|collision\s+resolution|disjoint\s+set|union[- ]find)\b/.test(
+      t
+    )
+  ) {
+    return "ds";
   }
-  // Graph Algorithms
-  if (c.includes("graph") || c.includes("dijkstra") || c.includes("bellman") || c.includes("floyd") || c.includes("kruskal") || c.includes("prim") || c.includes("bfs") || c.includes("dfs") || c.includes("topological") || c.includes("mst") || c.includes("shortest path")) {
-    return "algo-graph";
+
+  // 10. Algorithms
+  if (
+    /\b(minimum\s+spanning\s+tree|mst|kruskal|prim'?s|dijkstra|bellman[- ]ford|floyd[- ]warshall|shortest\s+path|topological\s+sort|strongly\s+connected|bfs|dfs|breadth[- ]first|depth[- ]first|asymptotic|big[- ]o|\btheta\b|\bomega\b|recurrence\s+relation|master\s+theorem|divide[- ]and[- ]conquer|dynamic\s+programming|knapsack|longest\s+common\s+subsequence|lcs|matrix\s+chain|greedy\s+algorithm|huffman|quicksort|quick\s+sort|mergesort|merge\s+sort|heapsort|heap\s+sort|insertion\s+sort|bubble\s+sort|selection\s+sort|counting\s+sort|radix\s+sort|binary\s+search|np[- ]complete|np[- ]hard|polynomial\s+time)\b/.test(
+      t
+    )
+  ) {
+    return "algo";
   }
-  // DP & Greedy
-  if (c.includes("dp") || c.includes("dynamic programming") || c.includes("greedy") || c.includes("knapsack") || c.includes("lcs") || c.includes("matrix chain") || c.includes("optimal substructure") || c.includes("algorithms – recurrence") || c.includes("algorithms – complexity") || c.includes("algorithms – np") || c.includes("algorithms – string")) {
-    return "algo-dp";
+
+  // 11. Discrete Mathematics (check graph/logic/sets/groups before Engineering Math)
+  if (
+    /\b(propositional\s+logic|first[- ]order\s+logic|predicate|quantifier|tautology|satisfiable|contrapositive|equivalence\s+relation|partial\s+order|poset|hasse|lattice|equivalence\s+class|bijection|surjective|injective|onto\s+function|one[- ]to[- ]one|pigeonhole|generating\s+function|chromatic\s+number|planar\s+graph|eulerian|hamiltonian|bipartite|degree\s+of\s+(?:each\s+)?vertex|handshaking|isomorphic\s+graph|group\s+theory|abelian|monoid|semigroup|subgroup|lagrange's\s+theorem|inclusion[- ]exclusion|derangement|matchings\s+in\s+g)\b/.test(
+      t
+    )
+  ) {
+    return "dm";
   }
-  // Finite Automata
-  if (c.includes("dfa") || c.includes("nfa") || c.includes("regular") || c.includes("pumping lemma") || c.includes("automata") || c.includes("finite state") || t.includes("dfa") || t.includes("nfa") || t.includes("regular expression") || c.includes("toc – re") || c.includes("toc – closure") || c.includes("toc – dfa")) {
-    return "toc-fa";
+
+  // 12. Engineering Mathematics
+  if (
+    /\b(eigenvalue|eigenvector|determinant|singular\s+matrix|non[- ]singular|rank\s+of\s+(?:a\s+)?matrix|lu\s+decomposition|system\s+of\s+linear\s+equations|gauss(?:ian)?\s+elimination|\bmatrix\b|\bmatrices\b|random\s+variable|probability\s+distribution|normal\s+distribution|poisson|binomial|exponential\s+distribution|uniform\s+distribution|expected\s+value|expectation|variance|standard\s+deviation|bayes|conditional\s+probability|independent\s+events|\blimit\b|\bderivative\b|\bintegral\b|continuous|differentiable|local\s+minima|local\s+maxima|taylor\s+series|rolle)\b/.test(
+      t
+    )
+  ) {
+    return "em";
   }
-  // CFG & PDA
-  if (c.includes("cfg") || c.includes("pda") || c.includes("context-free") || c.includes("pushdown") || c.includes("grammar") || c.includes("chomsky") || c.includes("cnf") || t.includes("context free") || t.includes("cfg") || c.includes("toc – chomsky") || c.includes("toc – cfg")) {
-    return "toc-cfg";
-  }
-  // Turing & Decidability
-  if (c.includes("turing") || c.includes("decidab") || c.includes("undecid") || c.includes("rice") || c.includes("halting") || c.includes("recursively") || t.includes("turing machine") || t.includes("halting problem") || c.includes("toc")) {
-    return "toc-tm";
-  }
-  // CPU Scheduling
-  if (c.includes("scheduling") || c.includes("fcfs") || c.includes("sjf") || c.includes("round robin") || c.includes("turnaround time") || c.includes("waiting time") || t.includes("burst time") || t.includes("gantt chart") || c.includes("os – process")) {
-    return "os-sched";
-  }
-  // Deadlocks & Sync
-  if (c.includes("deadlock") || c.includes("semaphore") || c.includes("banker") || c.includes("synchronization") || c.includes("critical section") || c.includes("mutual exclusion") || t.includes("banker's") || t.includes("semaphore") || t.includes("deadlock") || c.includes("os – semaphores") || c.includes("os – deadlock")) {
-    return "os-deadlock";
-  }
-  // Memory Management
-  if (c.includes("paging") || c.includes("virtual memory") || c.includes("page replacement") || c.includes("tlb") || c.includes("segmentation") || c.includes("belady") || t.includes("page fault") || t.includes("page table") || t.includes("lru") || c.includes("os – virtual memory") || c.includes("os – memory") || c.includes("os – protection")) {
-    return "os-mem";
-  }
-  // DBMS SQL
-  if (c.includes("sql") || c.includes("relational algebra") || c.includes("join") || c.includes("select") || c.includes("query") || c.includes("aggregate") || t.includes("select ") || t.includes(" natural join ") || c.includes("dbms – nosql") || c.includes("dbms – transactions")) {
-    return "dbms-sql";
-  }
-  // DBMS Normalization & FDs
-  if (c.includes("normal") || c.includes("functional dependenc") || c.includes("bcnf") || c.includes("3nf") || c.includes("2nf") || c.includes("lossless") || c.includes("closure") || c.includes("candidate key") || t.includes("functional dependency") || t.includes("bcnf") || c.includes("dbms – normal forms") || c.includes("dbms – er model")) {
-    return "dbms-norm";
-  }
-  // CN Data Link Layer
-  if (c.includes("data link") || c.includes("crc") || c.includes("framing") || c.includes("hamming") || c.includes("flow control") || c.includes("sliding window") || c.includes("error control") || c.includes("csma") || t.includes("sliding window") || t.includes("go-back-n") || c.includes("cn – error control")) {
-    return "cn-dll";
-  }
-  // CN Network & Transport
-  if (c.includes("network layer") || c.includes("ip") || c.includes("subnet") || c.includes("routing") || c.includes("tcp") || c.includes("udp") || c.includes("congestion") || c.includes("osi") || t.includes("ipv4") || t.includes("subnet mask") || t.includes("routing table") || t.includes("three-way handshake") || c.includes("cn – osi") || c.includes("cn – ip") || c.includes("cn – tcp") || c.includes("cn – transport") || c.includes("cn – subnetting")) {
-    return "cn-net";
-  }
-  // Compiler Design Parsing
-  if (c.includes("compiler") || c.includes("parsing") || c.includes("parser") || c.includes("ll(1)") || c.includes("lr(") || c.includes("first") || c.includes("follow") || c.includes("lexical") || t.includes("parse tree") || t.includes("shift-reduce")) {
-    return "cd-parse";
-  }
-  // Software Engineering
-  if (c.includes("software engineering") || c.includes("testing") || c.includes("coupling") || c.includes("cohesion") || c.includes("cyclomatic") || t.includes("software")) {
-    return "se-testing";
-  }
-  // General Aptitude
-  if (c.includes("ga") || c.includes("aptitude") || c.includes("ratio") || c.includes("percentage") || c.includes("direction") || c.includes("speed") || c.includes("geometry") || c.includes("analogy") || c.includes("sentence")) {
-    return "ga-quant";
-  }
+
+  // Fallback to concept prefix ONLY when text had no clear match
+  if (c.startsWith("database") || c.startsWith("dbms")) return "dbms";
+  if (c.startsWith("operating system")) return "os";
+  if (c.startsWith("computer network")) return "cn";
+  if (c.startsWith("computer organization")) return "coa";
+  if (c.startsWith("digital logic")) return "dl";
+  if (c.startsWith("theory of computation")) return "toc";
+  if (c.startsWith("compiler")) return "cd";
+  if (c.startsWith("data structure")) return "ds";
+  if (c.startsWith("algorithm")) return "algo";
+  if (c.startsWith("programming")) return "cprog";
+  if (c.startsWith("discrete math") || c.startsWith("graph theory") || c.startsWith("combinatorics")) return "dm";
+  if (c.startsWith("engineering math") || c.startsWith("linear algebra") || c.startsWith("probability") || c.startsWith("calculus")) return "em";
 
   return null;
 }
 
-// Build precomputed map of chapter -> Question[]
-function buildPyqChapterMap(): Record<string, Question[]> {
-  const map: Record<string, Question[]> = {};
+/**
+ * Maps a question (given its already-verified SubjectKey) to one of the 6 ranked PDF topics.
+ */
+export function classifyPyqTopic(q: Question, subject: SubjectKey): string {
+  const t = `${q.text || ""} ${q.concept || ""}`.toLowerCase();
+
+  switch (subject) {
+    case "coa":
+      if (/\b(pipeline|pipelined|hazard|stall|speedup)\b/.test(t)) return "coa-pipe";
+      if (/\b(dma|interrupt|i\/o|disk|rotation\s+speed|seek\s+time|rpm)\b/.test(t)) return "coa-io";
+      if (/\b(main\s+memory|interleaving|chip\s+select|dram|sram|memory\s+chip)\b/.test(t)) return "coa-mem";
+      if (/\b(datapath|alu|control\s+unit|microprogram|hardwired)\b/.test(t)) return "coa-alu";
+      if (/\b(addressing\s+mode|instruction\s+set|isa|opcode|risc|cisc|encoding|cpi|execution\s+time)\b/.test(t)) return "coa-isa";
+      return "coa-cache";
+
+    case "os":
+      if (/\b(page\s+replacement|demand\s+paging|belady|lru|fifo|optimal\s+page|page\s+fault|thrashing)\b/.test(t)) return "os-page";
+      if (/\b(paging|virtual\s+memory|virtual\s+address|page\s+table|tlb|segmentation)\b/.test(t)) return "os-vm";
+      if (/\b(deadlock|banker|resource[- ]allocation|safe\s+state)\b/.test(t)) return "os-dead";
+      if (/\b(semaphore|mutex|synchronization|critical\s+section|producer|consumer|peterson)\b/.test(t)) return "os-sync";
+      if (/\b(fork\s*\(|system\s+call|thread|process\s+state|context\s+switch)\b/.test(t)) return "os-proc";
+      return "os-sched";
+
+    case "dbms":
+      if (/\b(sql|select\s+|group\s+by|having|join|relational\s+algebra|tuple\s+relational)\b/.test(t)) return "dbms-sql";
+      if (/\b(b\+|b-tree|index|indexing|block\s+anchor|primary\s+index)\b/.test(t)) return "dbms-index";
+      if (/\b(serializab|conflict|view\s+serializable|precedence\s+graph|schedule)\b/.test(t)) return "dbms-serial";
+      if (/\b(2pl|concurrency|transaction|timestamp|locking|acid|dirty\s+read|recoverab)\b/.test(t)) return "dbms-conc";
+      if (/\b(functional\s+dependenc|candidate\s+key|superkey|closure|primary\s+key)\b/.test(t)) return "dbms-fd";
+      return "dbms-norm";
+
+    case "cn":
+      if (/\b(fragmentation|mtu|offset|mf\s+bit)\b/.test(t)) return "cn-frag";
+      if (/\b(ethernet|csma|aloha|mac\s+address|medium\s+access|collision\s+domain)\b/.test(t)) return "cn-eth";
+      if (/\b(flow\s+control|go[- ]back[- ]n|selective\s+repeat|stop[- ]and[- ]wait|sliding\s+window|arq|crc)\b/.test(t)) return "cn-dll";
+      if (/\b(congestion\s+window|cwnd|ssthresh|slow\s+start|aimd|throughput)\b/.test(t)) return "cn-tcp-cong";
+      if (/\b(socket|three[- ]way\s+handshake|syn|fin|tcp\s+connection|port\s+number|udp)\b/.test(t)) return "cn-tcp-conn";
+      return "cn-ip";
+
+    case "ds":
+      if (/\b(bst|binary\s+search\s+tree|avl)\b/.test(t)) return "ds-bst";
+      if (/\b(heap|priority\s+queue|min[- ]heap|max[- ]heap)\b/.test(t)) return "ds-heap";
+      if (/\b(stack|queue|postfix|infix|prefix)\b/.test(t)) return "ds-stack";
+      if (/\b(linked\s+list|doubly\s+linked|singly\s+linked)\b/.test(t)) return "ds-ll";
+      if (/\b(binary\s+tree|inorder|preorder|postorder|traversal)\b/.test(t)) return "ds-bt";
+      return "ds-ops";
+
+    case "algo":
+      if (/\b(minimum\s+spanning\s+tree|mst|kruskal|prim)\b/.test(t)) return "algo-mst";
+      if (/\b(asymptotic|big[- ]o|\btheta\b|\bomega\b|time\s+complexity)\b/.test(t)) return "algo-asym";
+      if (/\b(bfs|dfs|topological|strongly\s+connected|dijkstra|bellman|floyd|shortest\s+path)\b/.test(t)) return "algo-graph";
+      if (/\b(recurrence|master\s+theorem|divide[- ]and[- ]conquer)\b/.test(t)) return "algo-rec";
+      if (/\b(quicksort|mergesort|heapsort|insertion\s+sort|bubble\s+sort|sorting|binary\s+search)\b/.test(t)) return "algo-sort";
+      return "algo-design";
+
+    case "cprog":
+      if (/\b(pointer|dereferenc|\*\w+)\b/.test(t)) return "c-ptr";
+      if (/\b(recurs|base\s+case)\b/.test(t) || /return\s+\w+\s*\(/.test(t)) return "c-rec";
+      if (/\b(char\s*\*|string|strlen|strcpy|strcmp|char\s+\w+\[)\b/.test(t)) return "c-str";
+      if (/\[\s*\w+\s*\]\s*\[\s*\w+\s*\]|2d\s+array|multidimensional/.test(t)) return "c-arr";
+      if (/\b(for\s*\(|while\s*\(|do\s*\{)\b/.test(t)) return "c-loops";
+      return "c-func";
+
+    case "dl":
+      if (/\b(ieee\s*754|floating[- ]point|mantissa|exponent)\b/.test(t)) return "dl-fp";
+      if (/\b(k[- ]map|karnaugh|prime\s+implicant|minimization)\b/.test(t)) return "dl-kmap";
+      if (/\b(flip[- ]flop|counter|sequential|shift\s+register|mealy|moore|clock)\b/.test(t)) return "dl-seq";
+      if (/\b(multiplexer|mux|decoder|encoder|adder|combinational)\b/.test(t)) return "dl-comb";
+      if (/\b(2's\s+complement|two's\s+complement|hexadecimal|octal|binary\s+representation|bcd)\b/.test(t)) return "dl-num";
+      return "dl-bool";
+
+    case "toc":
+      if (/\b(pushdown\s+automata|pda|dpda)\b/.test(t)) return "toc-pda";
+      if (/\b(turing\s+machine|decidab|undecidab|halting|rice|recursively\s+enumerable)\b/.test(t)) return "toc-tm";
+      if (/\b(closure|closed\s+under)\b/.test(t)) return "toc-clos";
+      if (/\b(context[- ]free|cfg|grammar|chomsky|cnf|ambiguous)\b/.test(t)) return "toc-cfg";
+      if (/\b(regular\s+expression|regular\s+language|pumping\s+lemma)\b/.test(t)) return "toc-re";
+      return "toc-fa";
+
+    case "cd":
+      if (/\b(syntax[- ]directed|sdt|s[- ]attributed|l[- ]attributed|semantic\s+rule)\b/.test(t)) return "cd-sdt";
+      if (/\b(lr\(0\)|slr|lalr|clr|lr\(1\)|shift[- ]reduce|reduce[- ]reduce|viable\s+prefix)\b/.test(t)) return "cd-lr";
+      if (/\b(ll\(1\)|first\s*\(|follow\s*\(|left\s+recursion|left\s+factoring)\b/.test(t)) return "cd-ll";
+      if (/\b(optimization|data[- ]flow|live\s+variable|reaching\s+definition|ssa|basic\s+block|three[- ]address)\b/.test(t)) return "cd-opt";
+      if (/\b(lexical|token|phase|linker|loader|assembler|preprocessor)\b/.test(t)) return "cd-phase";
+      return "cd-parse";
+
+    case "dm":
+      if (/\b(first[- ]order|predicate|quantifier|propositional|tautology|logic|contrapositive)\b/.test(t)) return "dm-fol";
+      if (/\b(group|monoid|semigroup|subgroup|abelian|algebraic\s+structure|ring|field)\b/.test(t)) return "dm-group";
+      if (/\b(set|relation|function|poset|lattice|bijection|injective|surjective|equivalence)\b/.test(t)) return "dm-set";
+      if (/\b(recurrence|generating\s+function)\b/.test(t)) return "dm-rec";
+      if (/\b(pigeonhole|combinat|permut|derangement|counting|subset)\b/.test(t)) return "dm-comb";
+      return "dm-graph";
+
+    case "em":
+      if (/\b(eigenvalue|eigenvector)\b/.test(t)) return "em-eigen";
+      if (/\b(system\s+of\s+linear|lu\s+decomposition|rank\s+of|nullity|consistent)\b/.test(t)) return "em-linsys";
+      if (/\b(determinant|matrix|matrices|singular|inverse)\b/.test(t)) return "em-mat";
+      if (/\b(limit|continuous|continuity|differentiable|derivative|integral|maxima|minima)\b/.test(t)) return "em-calc";
+      if (/\b(random\s+variable|distribution|density\s+function|expectation|expected\s+value|variance|normal|poisson|binomial|uniform)\b/.test(t)) return "em-rv";
+      return "em-prob";
+
+    case "ga":
+      if (/\b(synonym|antonym|analogy|vocabulary|grammar|article|adverb|sentence|passage|inference)\b/.test(t)) return "ga-vocab";
+      if (/\b(ratio|percentage|profit|loss|interest|speed|distance|average|median)\b/.test(t)) return "ga-ratio";
+      if (/\b(triangle|circle|square|rectangle|cylinder|area|volume|perimeter|geometry|angle|symmetry)\b/.test(t)) return "ga-geom";
+      if (/\b(probability|dice|coin|combinat|ways\s+to|arrange)\b/.test(t)) return "ga-prob";
+      if (/\b(logic|deduction|blood\s+relation|direction|series|pattern|statement)\b/.test(t)) return "ga-logic";
+      return "ga-alg";
+  }
+}
+
+function buildPyqData() {
+  const legacyMap: Record<string, Question[]> = {};
+  const subjectBuckets: Record<SubjectKey, Record<string, Question[]>> = {
+    dbms: {},
+    ds: {},
+    algo: {},
+    cn: {},
+    os: {},
+    cprog: {},
+    coa: {},
+    dl: {},
+    toc: {},
+    cd: {},
+    dm: {},
+    em: {},
+    ga: {},
+  };
+
+  const legacyLookup: Record<string, string> = {};
+  for (const s of SUBJECT_DEFS) {
+    for (const top of s.topics) {
+      legacyLookup[top.id] = top.legacyChapterId;
+    }
+  }
+
   for (const paper of GATE_PYQ_PAPERS) {
     for (const q of paper.questions) {
-      const chId = getChapterForQuestion(q);
-      if (chId) {
-        if (!map[chId]) map[chId] = [];
-        // Ensure unique id by prefixing with pyq- if needed, but preserve properties
-        map[chId].push({
-          ...q,
-          id: `pyq-${paper.year}-${q.id}`,
-          year: q.year || `GATE ${paper.year}`
-        });
+      const subj = classifyPyqSubject(q);
+      if (!subj) continue;
+      const topicId = classifyPyqTopic(q, subj);
+      const enrichedQ: Question = {
+        ...q,
+        id: `pyq-${paper.year}-${q.id}`,
+        year: q.year || `GATE ${paper.year}`,
+      };
+
+      if (!subjectBuckets[subj][topicId]) subjectBuckets[subj][topicId] = [];
+      subjectBuckets[subj][topicId].push(enrichedQ);
+
+      const legacyId = legacyLookup[topicId];
+      if (legacyId) {
+        if (!legacyMap[legacyId]) legacyMap[legacyId] = [];
+        legacyMap[legacyId].push(enrichedQ);
       }
     }
   }
-  return map;
+
+  const catalog: PyqSubjectCatalog[] = SUBJECT_DEFS.map((s) => {
+    const topics: PyqTopicBucket[] = s.topics.map((top) => ({
+      id: top.id,
+      name: top.name,
+      rank: top.rank,
+      questions: subjectBuckets[s.id][top.id] || [],
+    }));
+    const allQuestions = topics.flatMap((t) => t.questions);
+    return { id: s.id, name: s.name, topics, allQuestions };
+  });
+
+  return { legacyMap, catalog };
 }
 
-export const PYQ_BY_CHAPTER: Record<string, Question[]> = buildPyqChapterMap();
+const BUILT_PYQ_DATA = buildPyqData();
+
+export const PYQ_BY_CHAPTER: Record<string, Question[]> = BUILT_PYQ_DATA.legacyMap;
+export const PYQ_SUBJECT_CATALOG: PyqSubjectCatalog[] = BUILT_PYQ_DATA.catalog;
