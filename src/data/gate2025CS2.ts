@@ -304,7 +304,7 @@ export const GATE_2025_SET2_QUESTIONS: Question[] = [
   },
   {
     "id": "gate25-s2-q17",
-    "text": "Consider the routing protocols given in List I and the names given in List II: \nList I List II \n(i) Distance vector routing (a) Bellman-Ford \n(ii) Link state routing (b) Dijkstra \nFor matching of items in List I with those in List II, which ONE of the following \noptions is CORRECT?",
+    "text": "Consider the routing protocols given in List I and the names given in List II:\n\n| List I | List II |\n|---|---|\n| (i) Distance vector routing | (a) Bellman-Ford |\n| (ii) Link state routing | (b) Dijkstra |\n\nFor matching of items in List I with those in List II, which ONE of the following options is CORRECT?",
     "options": [
       "(i) – (a) and (ii) – (b)",
       "(i) – (a) and (ii) – (a)",
@@ -316,9 +316,9 @@ export const GATE_2025_SET2_QUESTIONS: Question[] = [
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "medium",
-    "concept": "Computer Organization — Cache Organization & Mapping",
+    "concept": "Computer Networks — Routing Algorithms",
     "year": "GATE 2025 CS-2",
-    "explanation": "### Solution\n**Official GATE Answer Key:** A\n\n**Concept:** Computer Organization — Cache Organization & Mapping\n\n$$\\therefore \\text{Answer: } A$$"
+    "explanation": "### Solution\n**Official GATE Answer Key:** A\n\n**Concept:** Computer Networks — Routing Algorithms\n\n$$\\therefore \\text{Answer: } A$$"
   },
   {
     "id": "gate25-s2-q18",
@@ -550,7 +550,7 @@ export const GATE_2025_SET2_QUESTIONS: Question[] = [
   },
   {
     "id": "gate25-s2-q30",
-    "text": "Consider the two lists List I and List II given below: \n \nFor matching of items in List I with those in List II, which of the following \noption(s) is/are CORRECT? \nList I List II \n(i) Context free languages (a) Closed under union \n(ii) Recursive languages (b) Not closed under complementation \n(iii) Regular languages (c) Closed under intersection",
+    "text": "Consider the two lists List I and List II given below:\n\n| List I | List II |\n|---|---|\n| (i) Context free languages | (a) Closed under union |\n| (ii) Recursive languages | (b) Not closed under complementation |\n| (iii) Regular languages | (c) Closed under intersection |\n\nFor matching of items in List I with those in List II, which of the following option(s) is/are CORRECT?",
     "options": [
       "(i) – (a), (ii) – (b), and (iii) – (c)",
       "(i) – (b), (ii) – (a), and (iii) – (c)",
@@ -562,9 +562,9 @@ export const GATE_2025_SET2_QUESTIONS: Question[] = [
     "marks": 1,
     "negativeMarks": 0,
     "difficulty": "medium",
-    "concept": "DBMS — ACID Properties & Serializability",
+    "concept": "Theory of Computation — Closure Properties of Languages",
     "year": "GATE 2025 CS-2",
-    "explanation": "### Solution\n**Official GATE Answer Key:** B;C\n\n**Concept:** DBMS — ACID Properties & Serializability\n\n$$\\therefore \\text{Answer: } B;C$$",
+    "explanation": "### Solution\n**Official GATE Answer Key:** B;C\n\n**Concept:** Theory of Computation — Closure Properties of Languages\n\n$$\\therefore \\text{Answer: } B;C$$",
     "correctAnswerIndices": [
       1,
       2

@@ -3,24 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { getBookmarks, toggleBookmark, UserBookmark } from "../lib/userStore";
 import { Question } from "../data/quizData";
-import MathRenderer from "./MathRenderer";
+import { renderTextWithMath, renderQuestionText } from "../lib/formatMathText";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onStartBookmarkQuiz: (questions: Question[]) => void;
-}
-
-function renderTextWithMath(text: string): React.ReactNode {
-  if (!text) return null;
-  const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("$$") && part.endsWith("$$"))
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
-      return <MathRenderer key={i} math={part.slice(1, -1)} block={false} />;
-    return <span key={i}>{part}</span>;
-  });
 }
 
 export default function BookmarksModal({ isOpen, onClose, onStartBookmarkQuiz }: Props) {
@@ -121,7 +109,7 @@ export default function BookmarksModal({ isOpen, onClose, onStartBookmarkQuiz }:
                 </div>
 
                 <div className="font-bold text-white text-sm leading-snug">
-                  {renderTextWithMath(b.question.text)}
+                  {renderQuestionText(b.question.text)}
                 </div>
 
                 {b.question.imageUrl && (

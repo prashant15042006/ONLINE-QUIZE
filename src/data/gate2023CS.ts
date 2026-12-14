@@ -1125,7 +1125,7 @@ export const GATE_2023_QUESTIONS: Question[] = [
   },
   {
     "id": "gate2023-q61",
-    "text": "Consider the Student table:\nrollNum | name | gender | marks\n1 | Naman | M | 62\n2 | Aliya | F | 70\n3 | Aliya | F | 80\n4 | James | M | 82\n5 | Swati | F | 65\n\nSQL query: SELECT * FROM Student WHERE gender='F' AND marks>65;\n\nThe number of rows returned = ___.",
+    "text": "Consider the Student table:\n\n| rollNum | name | gender | marks |\n|---|---|---|---|\n| 1 | Naman | M | 62 |\n| 2 | Aliya | F | 70 |\n| 3 | Aliya | F | 80 |\n| 4 | James | M | 82 |\n| 5 | Swati | F | 65 |\n\nSQL query: `SELECT * FROM Student WHERE gender='F' AND marks>65;`\n\nThe number of rows returned = ___.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",
@@ -1185,7 +1185,7 @@ export const GATE_2023_QUESTIONS: Question[] = [
   },
   {
     "id": "gate2023-q65",
-    "text": "Router forwarding table:\n200.150.0.0 / 255.255.0.0 → Interface 1\n200.150.64.0 / 255.255.224.0 → Interface 2\n200.150.68.0 / 255.255.255.0 → Interface 3\n200.150.68.64 / 255.255.255.224 → Interface 4\nDefault → Interface 0\n\nPacket destined for 200.150.68.118 is forwarded to interface ID ___.",
+    "text": "Router forwarding table:\n\n| Destination Network | Subnet Mask | Interface |\n|---|---|---|\n| 200.150.0.0 | 255.255.0.0 | Interface 1 |\n| 200.150.64.0 | 255.255.224.0 | Interface 2 |\n| 200.150.68.0 | 255.255.255.0 | Interface 3 |\n| 200.150.68.64 | 255.255.255.224 | Interface 4 |\n| Default | — | Interface 0 |\n\nPacket destined for 200.150.68.118 is forwarded to interface ID ___.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",

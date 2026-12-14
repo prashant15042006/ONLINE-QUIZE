@@ -11,7 +11,7 @@ import {
   getBookmarks,
   QuizAttemptRecord,
 } from "../lib/userStore";
-import { renderTextWithMath, renderFormattedSolution } from "../lib/formatMathText";
+import { renderTextWithMath, renderQuestionText, renderFormattedSolution } from "../lib/formatMathText";
 import AIExplainModal from "../components/AIExplainModal";
 import MistakesNotebookModal from "../components/MistakesNotebookModal";
 import BookmarksModal from "../components/BookmarksModal";
@@ -1304,7 +1304,7 @@ export default function Home() {
                       <span className="text-xs font-bold text-amber-400">+20 XP</span>
                     </div>
                     <div className="text-xs font-semibold text-white leading-relaxed line-clamp-3">
-                      {renderTextWithMath(cleanQuestionText(dailyChallengeQuestion.text))}
+                      {renderQuestionText(cleanQuestionText(dailyChallengeQuestion.text))}
                     </div>
                     <button onClick={() => launchCustomQuestionPool([dailyChallengeQuestion], "Daily Challenge Question")} className="w-full py-2.5 btn-3d-purple font-bold text-xs rounded-xl cursor-pointer">
                       Solve Daily Question 🚀
@@ -1611,10 +1611,10 @@ export default function Home() {
                 </div>
 
                 {/* Question text — large, readable with dynamic zoom */}
-                <div className={`font-semibold text-white leading-[1.8] tracking-[0.01em] whitespace-pre-line break-words ${
+                <div className={`font-semibold text-white leading-[1.8] tracking-[0.01em] break-words ${
                   questionFontSize === "xlarge" ? "text-[18px] sm:text-[22px]" : questionFontSize === "large" ? "text-[17px] sm:text-[20px]" : "text-[15px] sm:text-[18px]"
                 }`}>
-                  {renderTextWithMath(cleanQuestionText(currentQ.text))}
+                  {renderQuestionText(cleanQuestionText(currentQ.text))}
                 </div>
 
                 {/* Diagram/image */}
@@ -2312,8 +2312,8 @@ export default function Home() {
                               )}
                               {q.concept && <span className="text-[10px] text-slate-400 font-medium">{q.concept}</span>}
                             </div>
-                            <div className="font-semibold text-slate-100 text-sm leading-relaxed whitespace-pre-line break-words">
-                              {renderTextWithMath(cleanQuestionText(q.text))}
+                            <div className="font-semibold text-slate-100 text-sm leading-relaxed break-words">
+                              {renderQuestionText(cleanQuestionText(q.text))}
                             </div>
                           </div>
                         </div>

@@ -257,12 +257,15 @@ $$\\text{Average TAT} = \\frac{8 + 14 + 17 + 16}{4} = \\frac{55}{4} = \\mathbf{1
     imageUrl: "/images/made_easy/twt14_q07.png",
     imageAlt: "Priority scheduling table: lower number indicates higher priority",
     text: `Consider the following table of Arrival time, Burst time and Priority for six processes P0, P1, P2, P3, P4, P5:
-- P0: Arrival = 0, Burst = 4, Priority = 8
-- P1: Arrival = 1, Burst = 6, Priority = 6
-- P2: Arrival = 2, Burst = 7, Priority = 9 (lowest)
-- P3: Arrival = 3, Burst = 3, Priority = 2 (highest)
-- P4: Arrival = 3, Burst = 8, Priority = 4
-- P5: Arrival = 4, Burst = 4, Priority = 4
+
+| Process | Arrival Time | Burst Time | Priority |
+|---|---|---|---|
+| P0 | 0 | 4 | 8 |
+| P1 | 1 | 6 | 6 |
+| P2 | 2 | 7 | 9 (lowest) |
+| P3 | 3 | 3 | 2 (highest) |
+| P4 | 3 | 8 | 4 |
+| P5 | 4 | 4 | 4 |
 
 The preemptive priority scheduling algorithm is used. The waiting time for processes P0, P1 and P3 is respectively.`,
     options: [

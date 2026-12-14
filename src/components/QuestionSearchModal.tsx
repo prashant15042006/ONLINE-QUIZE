@@ -2,25 +2,13 @@
 
 import React, { useState, useMemo } from "react";
 import { EXAMS_DATA, Question, Subject } from "../data/quizData";
-import MathRenderer from "./MathRenderer";
+import { renderTextWithMath, renderQuestionText } from "../lib/formatMathText";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   /** Called with ALL currently-filtered questions and the index the user clicked */
   onSelectQuestion: (questions: Question[], startIndex: number, subjectName: string) => void;
-}
-
-function renderTextWithMath(text: string): React.ReactNode {
-  if (!text) return null;
-  const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("$$") && part.endsWith("$$"))
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
-      return <MathRenderer key={i} math={part.slice(1, -1)} block={false} />;
-    return <span key={i}>{part}</span>;
-  });
 }
 
 const OPTION_LABELS = ["A", "B", "C", "D", "E"];
@@ -36,7 +24,7 @@ export default function QuestionSearchModal({ isOpen, onClose, onSelectQuestion 
     const list: { question: Question; examName: string; subjectName: string; chapterName: string }[] = [];
 
     EXAMS_DATA.forEach((exam) => {
-      let subjects: Subject[] = [];
+      const subjects: Subject[] = [];
       if (exam.branches && exam.branches.length > 0) {
         exam.branches.forEach((b) => subjects.push(...b.subjects));
       } else if (exam.subjects) {
@@ -203,7 +191,7 @@ export default function QuestionSearchModal({ isOpen, onClose, onSelectQuestion 
 
                 {/* Question text */}
                 <div className="text-sm font-semibold text-slate-200">
-                  {renderTextWithMath(q.text)}
+                  {renderQuestionText(q.text)}
                 </div>
 
                 {/* Optional image */}

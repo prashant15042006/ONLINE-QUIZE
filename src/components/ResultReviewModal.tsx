@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Question } from "../data/quizData";
-import { renderTextWithMath, renderFormattedSolution } from "../lib/formatMathText";
+import { renderTextWithMath, renderQuestionText, renderFormattedSolution } from "../lib/formatMathText";
 
 interface UserAnswer {
   selectedOptionIndex: number | null;
@@ -121,7 +121,7 @@ export default function ResultReviewModal({ questions, userAnswers, onClose }: P
 
         {/* Question List */}
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
-          {filtered.map((q, displayIdx) => {
+          {filtered.map((q) => {
             const globalIdx = questions.indexOf(q);
             const ans = userAnswers[q.id];
             const isCorrect = checkIsCorrect(q, ans);
@@ -175,8 +175,8 @@ export default function ResultReviewModal({ questions, userAnswers, onClose }: P
                       {q.concept && <span className="text-[10px] bg-indigo-500/10 text-indigo-400 px-1.5 py-0.5 rounded font-bold">{q.concept}</span>}
                       {q.year && <span className="text-[10px] text-slate-600">{q.year}</span>}
                     </div>
-                    <div className={`text-sm font-semibold text-slate-200 leading-snug whitespace-pre-line break-words ${isExpanded ? "" : "line-clamp-2"}`}>
-                      {renderTextWithMath(q.text)}
+                    <div className={`text-sm font-semibold text-slate-200 leading-snug break-words ${isExpanded ? "" : "line-clamp-2"}`}>
+                      {renderQuestionText(q.text)}
                     </div>
                     {!isSkipped && (
                       <div className="flex items-center gap-3 mt-2 text-xs">

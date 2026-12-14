@@ -3,24 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { getMistakes, removeMistake, UserMistake } from "../lib/userStore";
 import { Question } from "../data/quizData";
-import MathRenderer from "./MathRenderer";
+import { renderTextWithMath, renderQuestionText } from "../lib/formatMathText";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onStartMistakesQuiz: (questions: Question[]) => void;
-}
-
-function renderTextWithMath(text: string): React.ReactNode {
-  if (!text) return null;
-  const parts = text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("$$") && part.endsWith("$$"))
-      return <MathRenderer key={i} math={part.slice(2, -2)} block={true} />;
-    if (part.startsWith("$") && part.endsWith("$") && part.length > 2)
-      return <MathRenderer key={i} math={part.slice(1, -1)} block={false} />;
-    return <span key={i}>{part}</span>;
-  });
 }
 
 export default function MistakesNotebookModal({ isOpen, onClose, onStartMistakesQuiz }: Props) {
@@ -136,7 +124,7 @@ export default function MistakesNotebookModal({ isOpen, onClose, onStartMistakes
                 </div>
 
                 <div className="font-bold text-white text-sm leading-snug">
-                  {renderTextWithMath(m.question.text)}
+                  {renderQuestionText(m.question.text)}
                 </div>
 
                 {m.question.imageUrl && (

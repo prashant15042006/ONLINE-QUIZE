@@ -13,7 +13,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "fair / fare",
       "faer / fair",
       "fare / fare",
-      "fare / fair   \n  \n\n\n \n                                                                                                                                         Page 2 of 41"
+      "fare / fair"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -49,7 +49,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "51",
       "−51",
       "126",
-      "−126 \n  \n\n\n \n                                                                                                                                         Page 4 of 41"
+      "−126"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -67,7 +67,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "Statement 1 and Statement 3",
       "Statement 1 and Statement 2",
       "Statement 2 and Statement 4",
-      "Statement 3 and Statement 4 \n  \n \n \n \n \n  \n\n\n \n                                                                                                                                         Page 5 of 41"
+      "Statement 3 and Statement 4"
     ],
     "correctAnswerIndex": 0,
     "questionType": "MCQ",
@@ -123,7 +123,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "Equal number of boys and girls qualified",
       "Equal number of boys and girls appeared for the test",
       "The number of boys who appeared for the test is less than the number of girls \nwho appeared",
-      "The number of boys who qualified the test is less than the number of girls who \nqualified \n \n \n \n \n  \n\n\n \n                                                                                                                                         Page 8 of 41"
+      "The number of boys who qualified the test is less than the number of girls who \nqualified"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -141,7 +141,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "1\n2",
       "8\n25",
       "19\n50",
-      "23\n50 \n \n \n \n \n \n  \n\n\n \n                                                                                                                                         Page 9 of 41"
+      "23\n50"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -177,7 +177,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "2",
       "4",
       "5",
-      "3 \n \n \n \n \n \n \n \n\n\n\nGATE 2022  \nPage 11 of 41"
+      "3"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -217,7 +217,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "* * * *ab bab ba aba",
       "* * * * * *( ) ( )ab b ab ba a ba",
       "* * * * *( ) ( )ab b ba a a b ",
-      "* * * * *( ) ( )ba a ab b ab ba   \n \n\n\n\nGATE 2022  \nPage 12 of 41"
+      "* * * * *( ) ( )ba a ab b ab ba "
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -255,7 +255,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "A relation with only two attributes is always in BCNF.",
       "If all attributes of a relation are prime attributes, then the relation is in BCNF.",
       "Every relation has at least one non-prime attribute.",
-      "BCNF decompositions preserve functional dependencies. \n  \n \n \n \n \n \n \n \n\n\nGATE 2022  \nPage 13 of 41"
+      "BCNF decompositions preserve functional dependencies."
     ],
     "correctAnswerIndex": 0,
     "questionType": "MCQ",
@@ -293,7 +293,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "m\nn",
       "n\nm",
       "2n\nm",
-      "2\nn\nm  \n\n\n\nGATE 2022  \nPage 14 of 41"
+      "2\nn\nm"
     ],
     "correctAnswerIndex": 1,
     "questionType": "MCQ",
@@ -329,7 +329,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "R1 = 1011 and R2 = 1110",
       "R1 = 1100 and R2 = 1010",
       "R1 = 0011 and R2 = 0100",
-      "R1 = 1001 and R2 = 1111 \n  \n \n \n \n \n \n \n \n\n\nGATE 2022  \nPage 15 of 41"
+      "R1 = 1001 and R2 = 1111"
     ],
     "correctAnswerIndex": 1,
     "questionType": "MCQ",
@@ -347,7 +347,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "S1 = 1; S2 = 1; S3 = 1",
       "S1 = 1; S2 = 1; S3 = 0",
       "S1 = 1; S2 = 0; S3 = 0",
-      "S1 = 0; S2 = 1; S3 = 1 \n  \n  \n  \n  \n  \n  \n\n\nGATE 2022  \nPage 16 of 41"
+      "S1 = 0; S2 = 1; S3 = 1"
     ],
     "correctAnswerIndex": 2,
     "questionType": "MCQ",
@@ -385,7 +385,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "1, 10, 11",
       "1, 10, 14",
       "10, 14, 11",
-      "10, 10, 14  \n  \n \n \n \n \n \n\n\nGATE 2022  \nPage 18 of 41"
+      "10, 10, 14"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -446,7 +446,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "Each cache block in WB and WT has a dirty bit.",
       "Every write hit in WB leads to a data transfer from cache to main memory.",
       "Eviction of a block from WT will not lead to data transfer from cache to main \nmemory.",
-      "A read miss in WB will never lead to eviction of a dirty block from WB. \n  \n \n \n \n \n\n\nGATE 2022  \nPage 20 of 41"
+      "A read miss in WB will never lead to eviction of a dirty block from WB."
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -493,7 +493,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "Circular wait is a necessary condition for the formation of deadlock.",
       "In a system where each resource has more than one instance, a cycle in its wait-for \ngraph indicates the presence of a deadlock.",
       "If the current allocation of resources to processes leads the system to unsafe state, \nthen deadlock will necessarily occur.",
-      "In the resource-allocation graph of a system, if every edge is an assignment edge, \nthen the system is not in deadlock state.  \n  \n \n \n\n\nGATE 2022  \nPage 21 of 41"
+      "In the resource-allocation graph of a system, if every edge is an assignment edge, \nthen the system is not in deadlock state."
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -593,7 +593,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q32",
-    "text": "The number of arrangements of six identical balls in three identical bins is______. \n\n\nGATE 2022  \nPage 23 of 41",
+    "text": "The number of arrangements of six identical balls in three identical bins is______.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",
@@ -637,7 +637,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q35",
-    "text": "Consider the resolution of the domain name www.gate.org.in by a DNS \nresolver. Assume that no resource records are cached anywhere across the DNS \nservers and that iterative query mechanism is used in the resolution. The number \nof DNS query-response pairs involved in completely resolving the domain name \nis_____________. \n  \n \n  \n\n\nGATE 2022  \nPage 24 of 41",
+    "text": "Consider the resolution of the domain name www.gate.org.in by a DNS \nresolver. Assume that no resource records are cached anywhere across the DNS \nservers and that iterative query mechanism is used in the resolution. The number \nof DNS query-response pairs involved in completely resolving the domain name \nis_____________.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",
@@ -676,7 +676,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "3A",
       "3A  divided by 2",
       "3A  divided by 3",
-      "3A  divided by 6  \n\n\nGATE 2022  \nPage 25 of 41"
+      "3A  divided by 6"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -732,7 +732,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "P is 10:1 multiplexer; Q is 5:1 multiplexer; T is 2:1 multiplexer",
       "P is 10:210 decoder; Q is 5:25 decoder;  T is 2:1 encoder",
       "P is 10:210 decoder;   Q is 5:25 decoder;  T is 2:1 multiplexer",
-      "P is 1:10 de-multiplexer; Q is 1:5 de-multiplexer;  T is 2:1 multiplexer \n \n \n \n \n \n \nX \nP \n Q \nT \nS \n R \nDDS \nM \n S-address \n R-address \nCode Word \n\n\nGATE 2022  \nPage 27 of 41"
+      "P is 1:10 de-multiplexer; Q is 1:5 de-multiplexer;  T is 2:1 multiplexer \n \n \n \n \n \n \nX \nP \n Q \nT \nS \n R \nDDS \nM \n S-address \n R-address \nCode Word"
     ],
     "correctAnswerIndex": 2,
     "questionType": "MCQ",
@@ -772,7 +772,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "P = 4, Q = 10, R = 6, S = 2",
       "P = 2, Q = 9, R = 5, S = 1",
       "P = 4, Q = 12, R = 5, S = 4",
-      "P = 3, Q = 7, R = 7, S = 3 \n  \n \n\n\nGATE 2022  \nPage 28 of 41"
+      "P = 3, Q = 7, R = 7, S = 3"
     ],
     "correctAnswerIndex": 3,
     "questionType": "MCQ",
@@ -790,7 +790,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "1 2 3 \n 10 11 12 \n 19 20 21",
       "1 4 7 \n 10 13 16 \n 19 22 25",
       "1 2 3 \n 4 5 6 \n 7 8 9",
-      "1 2 3 \n 13 14 15 \n 25 26 27 \n\n\nGATE 2022  \nPage 29 of 41"
+      "1 2 3 \n 13 14 15 \n 25 26 27"
     ],
     "correctAnswerIndex": 0,
     "questionType": "MCQ",
@@ -808,7 +808,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "z K S",
       "122 75 83",
       "* - +",
-      "P x + \n  \n\n\n\nGATE 2022  \nPage 30 of 41"
+      "P x +"
     ],
     "correctAnswerIndex": 0,
     "questionType": "MCQ",
@@ -921,7 +921,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "The edge with the second smallest weight is always part of any minimum spanning \ntree of G .",
       "One or both of the edges with the third smallest and the fourth smallest weights are \npart of any minimum spanning tree of G .",
       "Suppose S V  be such that S   and S V . Consider the edge with the minimum \nweight such that one of its vertices is in S  and the other in V \\ S . Such an edge will \nalways be part of any minimum spanning tree of G .",
-      "G  can have multiple minimum spanning trees. \n\n\nGATE 2022  \nPage 33 of 41"
+      "G  can have multiple minimum spanning trees."
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -944,7 +944,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "The chromatic number of the graph is 3.",
       "The graph has a Hamiltonian path.",
       "The following graph is isomorphic to the Peterson graph.",
-      "The size of the largest independent set of the given graph is 3. (A subset of vertices \nof a graph form an independent set if no two vertices of the subset are adjacent.) \n  \n \n \n \n \n\n\n\nGATE 2022  \nPage 34 of 41"
+      "The size of the largest independent set of the given graph is 3. (A subset of vertices \nof a graph form an independent set if no two vertices of the subset are adjacent.)"
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -994,7 +994,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "The diagonal entries of 2A  are the degrees of the vertices of the graph.",
       "If the graph is connected, then none of the entries of 1n nA I   can be zero.",
       "If the sum of all the elements of A  is at most 2( 1),n  then the graph must be \nacyclic.",
-      "If there is at least a 1 in each of A ’s rows and columns, then the graph must be \nconnected. \n  \n \n\n\nGATE 2022  \nPage 35 of 41"
+      "If there is at least a 1 in each of A ’s rows and columns, then the graph must be \nconnected."
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -1040,7 +1040,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
       "Every access to S is a hit.",
       "Once P is brought to the cache it is never evicted.",
       "At the end of the execution only R and S reside in the cache.",
-      "Every access to R evicts Q from the cache.  \n  \n \n \n \n \n \n \n \n \n \n \n \n \n\n\nGATE 2022  \nPage 37 of 41"
+      "Every access to R evicts Q from the cache."
     ],
     "correctAnswerIndex": 0,
     "correctAnswerIndices": [
@@ -1058,12 +1058,12 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q55",
-    "text": "Consider routing table of an organization’s router shown below:  \n Subnet Number Subnet Mask Next Hop \n12.20.164.0 255.255.252.0 R1 \n12.20.170.0 255.255.254.0 R2 \n12.20.168.0 255.255.254.0 Interface 0 \n12.20.166.0 255.255.254.0 Interface 1 \ndefault  R3 \n \n Which of the following prefixes in CIDR notation can be collectively used to  \ncorrectly aggregate all of the subnets in the routing table?",
+    "text": "Consider routing table of an organization’s router shown below:\n\n| Subnet Number | Subnet Mask | Next Hop |\n|---|---|---|\n| 12.20.164.0 | 255.255.252.0 | R1 |\n| 12.20.170.0 | 255.255.254.0 | R2 |\n| 12.20.168.0 | 255.255.254.0 | Interface 0 |\n| 12.20.166.0 | 255.255.254.0 | Interface 1 |\n| default | — | R3 |\n\nWhich of the following prefixes in CIDR notation can be collectively used to correctly aggregate all of the subnets in the routing table?",
     "options": [
       "12.20.164.0/20",
       "12.20.164.0/22",
       "12.20.164.0/21",
-      "12.20.168.0/22 \n \n \n \n \n \n \n \n \n \n\n\nGATE 2022  \nPage 38 of 41"
+      "12.20.168.0/22"
     ],
     "correctAnswerIndex": 1,
     "correctAnswerIndices": [
@@ -1098,7 +1098,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q57",
-    "text": "Consider a network with three routers P, Q, R shown in the figure below. All the \nlinks have cost of unity. \n \n \n \n \n \nThe routers exchange distance vector routing information and have converged on \nthe routing tables, after which the link Q−R fails. Assume that P and Q send out \nrouting updates at random times, each at the same average rate. The probability of \na routing loop formation (rounded off to one decimal place) between P and Q, \nleading to count-to-infinity problem, is___________. \n \nP \n Q \n R \n\n\nGATE 2022  \nPage 39 of 41",
+    "text": "Consider a network with three routers P, Q, R shown in the figure below. All the \nlinks have cost of unity. \n \n \n \n \n \nThe routers exchange distance vector routing information and have converged on \nthe routing tables, after which the link Q−R fails. Assume that P and Q send out \nrouting updates at random times, each at the same average rate. The probability of \na routing loop formation (rounded off to one decimal place) between P and Q, \nleading to count-to-infinity problem, is___________. \n \nP \n Q \n R",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",
@@ -1156,7 +1156,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q61",
-    "text": "A processor X1 operating at 2 GHz has a standard 5-stage RISC instruction pipeline \nhaving a base CPI (cycles per instruction) of one without any pipeline hazards.  \nFor a given program P that has 30% branch instructions, control hazards incur 2 \ncycles stall for every branch. A new version of the processor X2 operating at same \nclock frequency has an additional branch predictor unit (BPU) that completely \neliminates stalls for correctly predicted branches. There is neither any savings nor \nany additional stalls for wrong predictions. There are no structural hazards and data \nhazards for X1 and X2. If the BPU has a prediction accuracy of 80%, the speed up \n(rounded off to two decimal places) obtained by X2 over X1 in executing  \nP is____________. \n\n\nGATE 2022  \nPage 40 of 41",
+    "text": "A processor X1 operating at 2 GHz has a standard 5-stage RISC instruction pipeline \nhaving a base CPI (cycles per instruction) of one without any pipeline hazards.  \nFor a given program P that has 30% branch instructions, control hazards incur 2 \ncycles stall for every branch. A new version of the processor X2 operating at same \nclock frequency has an additional branch predictor unit (BPU) that completely \neliminates stalls for correctly predicted branches. There is neither any savings nor \nany additional stalls for wrong predictions. There are no structural hazards and data \nhazards for X1 and X2. If the BPU has a prediction accuracy of 80%, the speed up \n(rounded off to two decimal places) obtained by X2 over X1 in executing  \nP is____________.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",
@@ -1200,7 +1200,7 @@ export const GATE_2022_QUESTIONS: Question[] = [
   },
   {
     "id": "gate22-q64",
-    "text": "Consider a demand paging system with four page frames (initially empty) and LRU \npage replacement policy. For the following page reference string \n7, 2,7,3, 2,5,3, 4, 6,7,7,1,5, 6,1 \nthe page fault rate, defined as the ratio of number of page faults to the number of \nmemory accesses (rounded off to one decimal place) is_________. \n  \n\n\n\nGATE 2022  \nPage 41 of 41",
+    "text": "Consider a demand paging system with four page frames (initially empty) and LRU \npage replacement policy. For the following page reference string \n7, 2,7,3, 2,5,3, 4, 6,7,7,1,5, 6,1 \nthe page fault rate, defined as the ratio of number of page faults to the number of \nmemory accesses (rounded off to one decimal place) is_________.",
     "options": [],
     "correctAnswerIndex": -1,
     "questionType": "NAT",

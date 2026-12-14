@@ -605,8 +605,8 @@ export const MADE_EASY_FULL_SYLLABUS_TEST_1_BASIC_QUESTIONS: Question[] = [
     marks: 1,
     negativeMarks: 0.33,
     questionType: "SCQ",
-    text: "Match List-I with List-II and select the correct answer:\n\n**List-I (Phase):**\n\n**List-II (Function):**\n1. Static translations\n2. Machine-dependent translations\n3. Allocation of memory\n4. Substitution of macros",
-    options: ["Preprocessor", "Compiler", "Assembler", "Loader", "a\u20134, b\u20131, c\u20132, d\u20133", "a\u20134, b\u20132, c\u20131, d\u20133", "a\u20131, b\u20134, c\u20132, d\u20133", "a\u20133, b\u20132, c\u20131, d\u20134"],
+    text: "Match List-I with List-II and select the correct answer:\n\n| List-I (Phase) | List-II (Function) |\n|---|---|\n| a. Preprocessor | 1. Static translations |\n| b. Compiler | 2. Machine-dependent translations |\n| c. Assembler | 3. Allocation of memory |\n| d. Loader | 4. Substitution of macros |",
+    options: ["a\u20134, b\u20131, c\u20132, d\u20133", "a\u20134, b\u20132, c\u20131, d\u20133", "a\u20131, b\u20134, c\u20132, d\u20133", "a\u20133, b\u20132, c\u20131, d\u20134"],
     correctAnswerIndex: 0,
     explanation: "**\u2705 Answer: Option (a): a\u20134, b\u20131, c\u20132, d\u20133**\n\nPreprocessor \u2192 macro substitution (4)\nCompiler \u2192 static/high-level translations (1)\nAssembler \u2192 machine-dependent translations (2)\nLoader \u2192 memory allocation (3)"
   },
