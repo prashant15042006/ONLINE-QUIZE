@@ -26,6 +26,7 @@ import ScientificCalculatorModal from "../components/ScientificCalculatorModal";
 import ScratchpadModal from "../components/ScratchpadModal";
 import HighlightedTopicsModal from "../components/HighlightedTopicsModal";
 import MadeEasyTestSeriesModal from "../components/MadeEasyTestSeriesModal";
+import ChapterPyqModal from "../components/ChapterPyqModal";
 import { getAllMadeEasyTests, getMadeEasyStats } from "../data/madeEasyTestsData";
 import { GATE_PYQ_PAPERS } from "../data/gatePyqData";
 import { HIGHLIGHTED_TOPICS } from "../data/highlightedTopics";
@@ -222,6 +223,7 @@ export default function Home() {
   const [isGatePyqModalOpen, setIsGatePyqModalOpen] = useState(false);
   const [isHighlightedTopicsOpen, setIsHighlightedTopicsOpen] = useState(false);
   const [isMadeEasyModalOpen, setIsMadeEasyModalOpen] = useState(false);
+  const [isChapterPyqOpen, setIsChapterPyqOpen] = useState(false);
   const [showAnalyticsView, setShowAnalyticsView] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isCurrentQBookmarked, setIsCurrentQBookmarked] = useState(false);
@@ -807,6 +809,7 @@ export default function Home() {
                   { label: "📊 Performance Analytics", action: () => { setCurrentScreen("dashboard"); setShowAnalyticsView(true); setIsMobileDrawerOpen(false); }, active: showAnalyticsView },
                   { label: "🎯 MADE EASY Test Series (GATE)", action: () => { setIsMadeEasyModalOpen(true); setIsMobileDrawerOpen(false); } },
                   { label: "📜 GATE PYQ Papers", action: () => { setIsGatePyqModalOpen(true); setIsMobileDrawerOpen(false); } },
+                  { label: "📚 Chapter-Wise PYQ Revision", action: () => { setIsChapterPyqOpen(true); setIsMobileDrawerOpen(false); } },
                   { label: "📊 GATE Rank Estimator", action: () => { setIsRankEstimatorOpen(true); setIsMobileDrawerOpen(false); } },
                   { label: `📕 Mistakes Notebook (${mistakesCount})`, action: () => { setIsMistakesModalOpen(true); setIsMobileDrawerOpen(false); } },
                   { label: `🔖 Bookmarked Questions (${bookmarksCount})`, action: () => { setIsBookmarksModalOpen(true); setIsMobileDrawerOpen(false); } },
@@ -1127,6 +1130,45 @@ export default function Home() {
                 </button>
               </div>
             </div>
+          </div>
+
+          {/* Chapter-Wise PYQ Revision Banner */}
+          <div
+            onClick={() => setIsChapterPyqOpen(true)}
+            className="mb-6 relative overflow-hidden rounded-3xl p-4 sm:p-5 cursor-pointer group transition hover:scale-[1.005] duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            style={{
+              background: theme === "light"
+                ? "linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%)"
+                : "linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #083344 100%)",
+              border: theme === "light" ? "1px solid rgba(99,102,241,0.3)" : "1px solid rgba(99,102,241,0.4)",
+              boxShadow: theme === "light" ? "0 4px 20px rgba(99,102,241,0.08)" : "0 0 24px rgba(79,70,229,0.16)",
+            }}
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-2xl shrink-0 shadow-lg">
+                📚
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className={`text-sm sm:text-base font-black ${theme === "light" ? "text-slate-900" : "text-white"} tracking-tight`}>
+                    Chapter-Wise PYQ Revision
+                  </h3>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                    5-Year &amp; 10-Year Filter
+                  </span>
+                </div>
+                <p className={`text-xs ${theme === "light" ? "text-slate-600" : "text-slate-300"} mt-0.5`}>
+                  Pick any Subject &amp; Chapter (e.g., COA → Cache Memory) to practice all GATE PYQs from the last 5 or 10+ years in one place.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); setIsChapterPyqOpen(true); }}
+              className="px-4 py-2.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 shadow-md transition shrink-0 cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
+            >
+              <span>Practice Chapter PYQs</span>
+              <span>→</span>
+            </button>
           </div>
 
           {showAnalyticsView ? (
@@ -2412,6 +2454,7 @@ export default function Home() {
       <GateRankEstimatorModal isOpen={isRankEstimatorOpen} onClose={() => setIsRankEstimatorOpen(false)} />
       <QuestionSearchModal isOpen={isQuestionSearchOpen} onClose={() => setIsQuestionSearchOpen(false)} onSelectQuestion={(questions, startIndex, subjectName) => launchCustomQuestionPool(questions, `Browse: ${subjectName}`, undefined, startIndex)} />
       <GatePyqMockModal isOpen={isGatePyqModalOpen} onClose={() => setIsGatePyqModalOpen(false)} onStartPaper={(questions, paperTitle, durationMinutes, initialIndex) => launchCustomQuestionPool(questions, paperTitle, durationMinutes, initialIndex)} />
+      <ChapterPyqModal isOpen={isChapterPyqOpen} onClose={() => setIsChapterPyqOpen(false)} onStartPyqQuiz={(questions, title) => launchCustomQuestionPool(questions, title)} />
       <ScientificCalculatorModal isOpen={isScientificCalcOpen} onClose={() => setIsScientificCalcOpen(false)} />
       <ScratchpadModal isOpen={isScratchpadOpen} onClose={() => setIsScratchpadOpen(false)} />
       <HighlightedTopicsModal isOpen={isHighlightedTopicsOpen && currentScreen === "dashboard"} onClose={() => setIsHighlightedTopicsOpen(false)} onStartTopic={(questions, title) => { setIsHighlightedTopicsOpen(false); launchCustomQuestionPool(questions, title); }} />
