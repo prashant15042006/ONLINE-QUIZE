@@ -197,11 +197,132 @@ const SUBJECT_DEFS: { id: SubjectKey; name: string; topics: TopicDef[] }[] = [
 ];
 
 /**
+ * Exact verified overrides for questions whose text/concept spans multiple subjects
+ * or has ambiguous keywords. Keyed by raw question id (e.g. "gate26-s1-q38").
+ */
+const EXACT_PYQ_OVERRIDES: Record<string, [SubjectKey, string]> = {
+  // COA fixes
+  "gate26-s1-q38": ["coa", "coa-cache"],
+  "gate26-s2-q44": ["coa", "coa-isa"],
+  "gate26-s2-q56": ["coa", "coa-cache"],
+  "gate25-s1-q36": ["coa", "coa-cache"],
+  "gate25-s1-q53": ["coa", "coa-cache"],
+  "gate25-s2-q39": ["coa", "coa-cache"],
+  "gate25-s2-q55": ["coa", "coa-cache"],
+  "gate25-s2-q32": ["coa", "coa-alu"], // Booth's algorithm
+  "gate24-s1-q53": ["coa", "coa-cache"], // WBC vs WTC cache
+  "gate24-s1-q54": ["coa", "coa-io"], // 512 GB hard disk
+  "gate2023-q41": ["coa", "coa-isa"], // C to assembly
+  "gate22-q24": ["coa", "coa-cache"], // WB vs WT cache
+  "gate22-q54": ["coa", "coa-cache"], // 2 KB direct mapped data cache
+  "gate22-q61": ["coa", "coa-pipe"], // 5-stage RISC pipeline
+
+  // OS fixes
+  "gate26-s1-q29": ["os", "os-dead"],
+  "gate26-s2-q53": ["os", "os-vm"], // File system free block linked list
+  "gate26-s2-q55": ["os", "os-vm"], // Variable partitioning contiguous allocation
+  "gate25-s1-q14": ["os", "os-vm"], // 32-bit logical address, paging
+  "gate25-s1-q29": ["os", "os-proc"], // Multiprogramming C segment / I/O queue
+  "gate25-s1-q38": ["os", "os-sched"], // 2 processors, CPU bursts
+  "gate25-s1-q51": ["os", "os-vm"], // Linked file allocation on 512MB disk
+  "gate24-s1-q24": ["os", "os-proc"], // Threads
+  "gate24-s1-q40": ["os", "os-sync"], // Two threads updating shared variables
+  "gate24-s1-q57": ["os", "os-proc"], // fork() and wait()
+  "gate24-s2-q64": ["os", "os-vm"], // 2-level page table
+  "gate2023-q22": ["os", "os-proc"], // User mode to kernel mode
+  "gate22-q26": ["os", "os-dead"], // Deadlocks
+  "gate22-q42": ["os", "os-sched"], // Round robin scheduling
+  "gate22-q63": ["os", "os-vm"], // Contiguous vs linked file allocation
+
+  // DBMS fixes
+  "gate26-s1-q65": ["dbms", "dbms-fd"],
+  "gate26-s2-q42": ["dbms", "dbms-fd"],
+  "gate25-s1-q21": ["dbms", "dbms-index"], // B+ tree insertion
+  "gate25-s2-q46": ["dbms", "dbms-fd"], // Functional dependencies
+  "gate25-s2-q57": ["dbms", "dbms-index"], // B+ tree root to leaf
+  "gate24-s1-q44": ["dbms", "dbms-fd"], // Functional dependencies
+  "gate24-s2-q20": ["dbms", "dbms-norm"], // Owner & weak entity sets (ER model)
+  "gate24-s2-q26": ["dbms", "dbms-index"], // File organizations for scan
+  "gate24-s2-q56": ["dbms", "dbms-fd"], // Useful functional dependency
+  "gate2023-q62": ["dbms", "dbms-index"], // Primary index file search
+  "gate22-q31": ["dbms", "dbms-fd"], // R(A,B,C,D,E) with FDs
+  "gate24-s2-q19": ["dbms", "dbms-conc"], // Transaction durability
+
+  // CN fixes
+  "gate26-s1-q19": ["cn", "cn-tcp-conn"], // HTTP browser/server
+  "gate26-s2-q21": ["cn", "cn-tcp-cong"], // File transfer over links
+  "gate26-s2-q22": ["cn", "cn-ip"], // Broadcast protocol
+  "gate23-q50": ["cn", "cn-tcp-cong"],
+  "gate2023-q50": ["cn", "cn-tcp-cong"], // myTCP protocol
+  "gate22-q60": ["cn", "cn-tcp-cong"], // TCP over 1 Gbps link
+
+  // DS fixes
+  "gate25-s1-q26": ["ds", "ds-bst"], // BST properties
+
+  // Algo fixes
+  "gate25-s2-q20": ["algo", "algo-design"], // Unordered list min comparisons
+  "gate22-q49": ["algo", "algo-mst"], // Distinct edge weights MST
+
+  // C Programming fixes
+  "gate26-s1-q61": ["cprog", "c-rec"], // Recursive function bar(n)
+  "gate24-s1-q33": ["cprog", "c-func"], // Operator precedence & associativity
+
+  // Digital Logic fixes
+  "gate26-s1-q22": ["dl", "dl-num"], // Sign-magnitude representation
+  "gate25-s2-q50": ["dl", "dl-bool"], // Boolean algebraic equations
+  "gate24-s2-q30": ["dl", "dl-bool"], // Boolean variable x
+  "gate24-s2-q49": ["dl", "dl-num"], // Radix-5 notation
+  "gate2023-q31": ["dl", "dl-num"], // Radix-4 to radix-5
+  "gate22-q18": ["dl", "dl-num"], // 4-bit 2's complement registers
+
+  // TOC fixes
+  "gate24-s1-q59": ["toc", "toc-cfg"], // CFG in Chomsky Normal Form
+  "gate24-s1-q61": ["toc", "toc-re"], // Regular expressions over {0,1}
+  "gate24-s2-q52": ["toc", "toc-cfg"], // CFG 3 rules
+  "gate22-q46": ["toc", "toc-tm"], // Undecidable problems
+
+  // Compiler Design fixes
+  "gate26-s1-q27": ["cd", "cd-phase"], // Lexical error in C statements
+  "gate25-s1-q46": ["cd", "cd-ll"], // First and Follow
+  "gate25-s1-q52": ["cd", "cd-opt"], // 3-address code basic blocks
+  "gate25-s2-q21": ["cd", "cd-opt"], // Backpatching
+  "gate25-s2-q51": ["cd", "cd-parse"], // Dangling else grammars G1, G2
+  "gate24-s2-q43": ["cd", "cd-opt"], // Triples in intermediate code
+
+  // Discrete Math fixes
+  "gate26-s1-q12": ["dm", "dm-comb"], // 4x4 {0,1} matrices even 1s
+  "gate26-s2-q36": ["dm", "dm-graph"], // Spanning trees of K_n
+  "gate25-s2-q42": ["dm", "dm-set"], // Partial order on functions
+  "gate24-s2-q63": ["dm", "dm-group"], // Group Z_n
+  "gate22-q30": ["dm", "dm-graph"], // Disconnected graph max edges
+  "gate22-q32": ["dm", "dm-comb"], // 6 identical balls in 3 identical bins
+  "gate22-q36": ["dm", "dm-rec"], // Sequence recurrence
+  "gate22-q51": ["dm", "dm-rec"], // Recurrence relation f(2n)
+  "gate22-q58": ["dm", "dm-graph"], // Directed graph V={1..5}
+
+  // Engineering Math fixes
+  "gate26-s1-q46": ["em", "em-calc"], // f(x) = (|x|/2 - x)(x - |x|/2)
+  "gate26-s2-q27": ["em", "em-calc"], // Definite integral I(a)
+  "gate25-s1-q58": ["em", "em-rv"], // Probability density function P(x)
+  "gate25-s2-q11": ["em", "em-mat"], // Matrix A^8
+  "gate25-s2-q12": ["em", "em-calc"], // Definite integral t ln t
+  "gate25-s2-q64": ["em", "em-calc"], // Quadratic polynomial square invariant
+  "gate25-s2-q65": ["em", "em-rv"], // Unit interval uniform distribution
+  "gate24-s2-q18": ["em", "em-prob"], // Six unbiased dice
+  "gate24-s2-q44": ["em", "em-rv"], // Random variables x, y, z = xy
+  "gate22-q34": ["em", "em-calc"], // Limit x -> 0+
+  "gate22-q52": ["em", "em-mat"], // Adjacency matrix properties
+};
+
+/**
  * Classifies a GATE PYQ into its true SubjectKey using word-boundary-safe rules
  * primarily on the actual question text, falling back to concept prefix only when needed.
  */
 export function classifyPyqSubject(q: Question): SubjectKey | null {
-  const t = (q.text || "").toLowerCase();
+  if (q.id && EXACT_PYQ_OVERRIDES[q.id]) {
+    return EXACT_PYQ_OVERRIDES[q.id][0];
+  }
+  const t = (q.text || "").toLowerCase().replace(/\u2019/g, "'");
   const c = (q.concept || "").toLowerCase();
   const id = (q.id || "").toLowerCase();
 
@@ -339,7 +460,10 @@ export function classifyPyqSubject(q: Question): SubjectKey | null {
  * Maps a question (given its already-verified SubjectKey) to one of the 6 ranked PDF topics.
  */
 export function classifyPyqTopic(q: Question, subject: SubjectKey): string {
-  const t = `${q.text || ""} ${q.concept || ""}`.toLowerCase();
+  if (q.id && EXACT_PYQ_OVERRIDES[q.id]) {
+    return EXACT_PYQ_OVERRIDES[q.id][1];
+  }
+  const t = `${q.text || ""} ${q.concept || ""}`.toLowerCase().replace(/\u2019/g, "'");
 
   switch (subject) {
     case "coa":
