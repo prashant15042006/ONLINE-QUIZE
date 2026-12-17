@@ -44,8 +44,8 @@ const SUBJECT_DEFS: { id: SubjectKey; name: string; topics: TopicDef[] }[] = [
     topics: [
       { id: "coa-cache", name: "Cache memory and performance", rank: 1, legacyChapterId: "coa-cache" },
       { id: "coa-pipe", name: "Instruction pipelining and hazards", rank: 2, legacyChapterId: "coa-pipeline" },
-      { id: "coa-isa", name: "Instruction sets, encoding and execution", rank: 3, legacyChapterId: "coa-cache" },
-      { id: "coa-io", name: "I/O, interrupts and DMA", rank: 4, legacyChapterId: "coa-cache" },
+      { id: "coa-isa", name: "Instruction sets, encoding and execution", rank: 3, legacyChapterId: "coa-pipeline" },
+      { id: "coa-io", name: "I/O, interrupts and DMA", rank: 4, legacyChapterId: "coa-pipeline" },
       { id: "coa-mem", name: "Main memory and interfacing", rank: 5, legacyChapterId: "coa-cache" },
       { id: "coa-alu", name: "Datapath, ALU and control unit", rank: 6, legacyChapterId: "coa-pipeline" },
     ],
@@ -260,12 +260,17 @@ const EXACT_PYQ_OVERRIDES: Record<string, [SubjectKey, string]> = {
   "gate25-s1-q26": ["ds", "ds-bst"], // BST properties
 
   // Algo fixes
+  "gate26-s2-q32": ["algo", "algo-sort"], // Merge sort execution
+  "gate25-s1-q33": ["algo", "algo-sort"], // Bubble sort tracing
   "gate25-s2-q20": ["algo", "algo-design"], // Unordered list min comparisons
+  "gate24-s1-q17": ["algo", "algo-sort"], // Check if array is sorted
   "gate22-q49": ["algo", "algo-mst"], // Distinct edge weights MST
 
   // C Programming fixes
   "gate26-s1-q61": ["cprog", "c-rec"], // Recursive function bar(n)
+  "gate25-s2-q62": ["cprog", "c-arr"], // Array indexing & pointers
   "gate24-s1-q33": ["cprog", "c-func"], // Operator precedence & associativity
+  "gate22-q43": ["cprog", "c-arr"], // 3D array int a[3][3][3]
 
   // Digital Logic fixes
   "gate26-s1-q22": ["dl", "dl-num"], // Sign-magnitude representation
